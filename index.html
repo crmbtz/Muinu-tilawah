@@ -3,97 +3,85 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Mu'inu Tilawah</title>
 <style>
-*{box-sizing:border-box;font-family:system-ui}body{margin:0;background:#052e16;color:#fff}
-header{padding:16px;background:#064e3b}header b{font-size:22px}header small{color:#a7f3d0}
+@font-face{font-family:'Uthmanic';src:url('https://cdn.jsdelivr.net/gh/fawazahmed0/quran-api@1/fonts/UthmanicHafs1Ver18.woff2') format('woff2')}
+*{box-sizing:border-box;font-family:system-ui}body{margin:0;background:#111;color:#fff}
+header{padding:16px;background:#052e16}header b{font-size:22px}header small{color:#a7f3d0}
 .tabs{display:flex;gap:8px;padding:10px;overflow:auto;background:#022c22}
 .tabs button{border:0;padding:10px 14px;border-radius:999px;background:#14532d;color:#fff;white-space:nowrap}
 .tabs button.active{background:#facc15;color:#000;font-weight:800}
 .wrap{padding:14px;max-width:900px;margin:auto}.box{background:#064e3b;padding:14px;border-radius:14px;margin-top:12px}
-select{width:100%;padding:11px;border-radius:10px;border:0;margin:6px 0}
+select,input{width:100%;padding:11px;border-radius:10px;border:0;margin:6px 0}
 button.btn{width:100%;padding:12px;border:0;border-radius:10px;background:#facc15;font-weight:800;margin-top:8px}
-button.green{background:#22c55e;color:#fff}button.red{background:#ef4444;color:#fff}.hidden{display:none}
-.ayah{font-size:26px;line-height:2.1;text-align:right;direction:rtl;background:#ecfdf5;color:#052e16;padding:14px;border-radius:12px;margin:8px 0;cursor:pointer}
-.ayah.playing{outline:3px solid #facc15}.num{background:#064e3b;color:#fff;border-radius:50%;padding:2px 8px;font-size:14px}
-.lesson{background:#022c22;padding:12px;border-radius:12px;margin:10px 0}.ar{font-size:30px;text-align:center;direction:rtl;line-height:2}
+button.green{background:#22c55e;color:#fff}.hidden{display:none}
+.mushaf{background:#000;border:6px double #d6c48a;border-radius:12px;padding:18px;margin-top:12px}
+.ayah{font-family:'Uthmanic',serif;font-size:30px;line-height:2.2;text-align:right;direction:rtl;color:#fff;padding:8px;cursor:pointer;border-bottom:1px solid #333}
+.ayah.playing{background:#14532d}.num{color:#facc15;font-size:18px}
+.lesson{background:#022c22;padding:12px;border-radius:12px;margin:10px 0}.ar{font-family:'Uthmanic',serif;font-size:32px;text-align:center;direction:rtl;line-height:2}
 .big{font-size:42px;text-align:center;font-weight:900}.center{text-align:center}
 </style></head><body>
-<header><b>🕌 Mu'inu Tilawah</b><br><small>Qur'an Full • Tajweed • Qaidatu Nuraniyya</small></header>
+<header><b>🕌 Mu'inu Tilawah</b><br><small id="subtitle">Soma • Sikiliza • Jifunze Tajweed</small>
+<select id="lang" onchange="setLang()"><option value="sw">Kiswahili</option><option value="ar">العربية Arabic</option><option value="zh">中文 Chinese</option><option value="fr">Français</option><option value="hi">हिन्दी Hindi</option></select></header>
 <div class="tabs">
-<button class="active" onclick="show('quran',this)">Qur'an Full</button>
-<button onclick="show('tajweed',this)">Tajweed</button>
-<button onclick="show('qaida',this)">Qaidatu Nuraniyya</button>
-<button onclick="show('adhana',this)">Adhana</button>
-<button onclick="show('dhikri',this)">Dhikri</button>
+<button class="active" onclick="show('quran',this)" data-t="quran">Qur'an Full</button>
+<button onclick="show('tajweed',this)" data-t="tajweed">Tajweed</button>
+<button onclick="show('qaida',this)" data-t="qaida">Qaidatu Nuraniyya</button>
+<button onclick="show('adhana',this)" data-t="adhana">Adhana</button>
+<button onclick="show('dhikri',this)" data-t="dhikri">Dhikri</button>
 </div>
 <div class="wrap">
-
-<div id="quran"><div class="box"><b>Chagua Surah - Aya zote zitakuja</b>
+<div id="quran"><div class="box"><b data-t="choose">Chagua Surah</b>
 <select id="surah"></select>
-<select id="mode"><option value="word">Audio + Aya inawaka</option><option value="audio">Audio Pekee</option></select>
 <select id="qiraat"><option>Hafs 'an 'Asim</option><option>Warsh 'an Nafi'</option><option>Qalun 'an Nafi'</option></select>
-<button class="btn" onclick="loadSurah()">Pakia Surah Kamili</button>
-<audio id="player" controls style="width:100%;margin-top:10px"></audio>
-<p class="center">Bonyeza aya yoyote kuisikiliza, au bonyeza 🎤 chini ya aya kujirekodi</p></div>
-<div id="ayahs"></div></div>
+<button class="btn" onclick="loadSurah()" data-t="load">Pakia Surah Kamili</button>
+<button class="btn green" id="continueBtn" onclick="continueReading()">Endelea ulipoishia</button>
+<audio id="player" controls style="width:100%;margin-top:10px"></audio></div>
+<div id="ayahs" class="mushaf"></div></div>
 
-<div id="tajweed" class="hidden"><div class="box"><b>📖 Kitabu cha Tajweed</b><div id="tajList"></div></div></div>
-<div id="qaida" class="hidden"><div class="box"><b>📚 Qaidatu Nuraniyya</b><div id="qaidaList"></div></div></div>
+<div id="tajweed" class="hidden"><div class="box"><b>📖 Hidayatul Mustafid - Tajweed</b><div id="tajList"></div></div></div>
+<div id="qaida" class="hidden"><div class="box"><b>📚 Qaidatu Nuraniyya - Kitabu Kizima</b><div id="qaidaList"></div></div></div>
 
-<div id="adhana" class="hidden"><div class="box"><b>🕌 Muda wa Swala - Dar es Salaam</b><div id="prayer">Inapakia...</div>
-<button class="btn" onclick="adhanAudio.play()">Sikiliza Adhana</button>
-<audio id="adhanAudio" src="https://www.islamcan.com/audio/adhan/azan1.mp3"></audio></div></div>
+<div id="adhana" class="hidden"><div class="box"><b data-t="adhana">Adhana</b>
+<input id="city" placeholder="Mji - mf: Dar es Salaam / Arusha / Mwanza" value="Dar es Salaam">
+<input id="country" placeholder="Nchi - mf: Tanzania" value="Tanzania">
+<select id="adhanStyle"><option value="https://www.islamcan.com/audio/adhan/azan1.mp3">Adhana ya Kurdi / Kurd</option><option value="https://www.islamcan.com/audio/adhan/azan2.mp3">Adhana ya Makkah</option><option value="https://www.islamcan.com/audio/adhan/azan3.mp3">Adhana ya Madinah</option></select>
+<button class="btn" onclick="loadPrayer()">Tafuta Muda wa Swala</button>
+<div id="prayer"></div>
+<button class="btn green" onclick="adhanAudio.src=adhanStyle.value;adhanAudio.play()">Sikiliza Adhana</button>
+<audio id="adhanAudio" controls style="width:100%"></audio></div></div>
 
 <div id="dhikri" class="hidden"><div class="box center"><b id="dhikrName">SubhanAllah</b><div class="big" id="count">0</div>
-<button class="btn" onclick="count++;document.getElementById('count').innerText=count">Hesabu +1</button>
-<button class="btn green" onclick="nextDhikr()">Dhikri Inayofuata</button></div></div>
+<button class="btn" onclick="count++;document.getElementById('count').innerText=count">+1</button>
+<button class="btn green" onclick="nextDhikr()">Next</button></div></div>
 </div>
-
 <script>
+const T={
+sw:{quran:"Qur'an Full",tajweed:"Tajweed",qaida:"Qaidatu Nuraniyya",adhana:"Adhana",dhikri:"Dhikri",choose:"Chagua Surah",load:"Pakia Surah Kamili",sub:"Soma • Sikiliza • Jifunze Tajweed"},
+ar:{quran:"القرآن الكامل",tajweed:"التجويد",qaida:"القاعدة النورانية",adhana:"الأذان",dhikri:"الذكر",choose:"اختر السورة",load:"تحميل السورة",sub:"اقرأ • استمع • تعلم التجويد"},
+zh:{quran:"完整古兰经",tajweed:"塔吉维德",qaida:"努拉尼基础",adhana:"宣礼",dhikri:"记念",choose:"选择章节",load:"加载完整章节",sub:"阅读 • 聆听 • 学习"},
+fr:{quran:"Coran Complet",tajweed:"Tajweed",qaida:"Qaidatu Nuraniyya",adhana:"Adhan",dhikri:"Dhikr",choose:"Choisir la Sourate",load:"Charger la Sourate",sub:"Lire • Écouter • Apprendre"},
+hi:{quran:"पूरा क़ुरआन",tajweed:"तजवीद",qaida:"क़ायदा नूरानिया",adhana:"अज़ान",dhikri:"ज़िक्र",choose:"सूरह चुनें",load:"पूरी सूरह लोड करें",sub:"पढ़ें • सुनें • सीखें"}};
+function setLang(){let l=lang.value;localStorage.setItem('mt_lang',l);document.querySelectorAll('[data-t]').forEach(e=>e.innerText=T[l][e.dataset.t]||e.innerText);subtitle.innerText=T[l].sub;document.dir=(l=='ar'?'rtl':'ltr')}
 let count=0,dhikrs=['SubhanAllah','Alhamdulillah','Allahu Akbar','La ilaha illallah'],di=0,currentAyahs=[];
 function show(id,btn){document.querySelectorAll('.tabs button').forEach(b=>b.classList.remove('active'));btn.classList.add('active');['quran','tajweed','qaida','adhana','dhikri'].forEach(x=>document.getElementById(x).classList.toggle('hidden',x!==id))}
 function nextDhikr(){di=(di+1)%dhikrs.length;count=0;dhikrName.innerText=dhikrs[di];document.getElementById('count').innerText=0}
-function teacher(text){let u=new SpeechSynthesisUtterance(text);u.lang='ar-SA';u.rate=0.75;speechSynthesis.cancel();speechSynthesis.speak(u)}
-fetch('https://api.alquran.cloud/v1/surah').then(r=>r.json()).then(d=>{surah.innerHTML=d.data.map(s=>`<option value="${s.number}">${s.number}. ${s.englishName} - ${s.name} (${s.numberOfAyahs} aya)</option>`).join('');loadSurah()});
-async function loadSurah(){
- ayahs.innerHTML='<div class="box">Inapakia surah kamili...</div>';
- let r=await fetch(`https://api.alquran.cloud/v1/surah/${surah.value}/ar.alafasy`);let d=await r.json();currentAyahs=d.data.ayahs;
- ayahs.innerHTML=currentAyahs.map((a,i)=>`<div class="ayah" id="ay${i}" onclick="playAyah(${i})">${a.text} <span class="num">${a.numberInSurah}</span></div>
- <button class="btn green" onclick="recordCheck(${i})">🎤 Rekodi Sauti Yako - Aya ${a.numberInSurah}</button><div id="res${i}"></div>`).join('');
-}
-function playAyah(i){document.querySelectorAll('.ayah').forEach(x=>x.classList.remove('playing'));document.getElementById('ay'+i).classList.add('playing');player.src=currentAyahs[i].audio;player.play();
- player.onended=()=>{if(i+1<currentAyahs.length)playAyah(i+1)}}
-function recordCheck(i){
- let target=currentAyahs[i].text.replace(/[ً-ٰٟ]/g,'');
- let Rec=window.SpeechRecognition||window.webkitSpeechRecognition;
- if(!Rec)return document.getElementById('res'+i).innerHTML='Tumia Chrome kwa kurekodi.';
- let rec=new Rec();rec.lang='ar-SA';rec.start();
- document.getElementById('res'+i).innerHTML='🎤 Inakusikiliza... soma aya sasa';
- rec.onresult=e=>{let said=e.results[0][0].transcript;let words=target.split(' ');let ok=words.filter(w=>said.includes(w)).length;let marks=Math.round(ok/words.length*100);
- document.getElementById('res'+i).innerHTML=`<div class="box">Ulichosoma: ${said}<br><b>Maksi: ${marks}/100</b><br>Qira'at: ${qiraat.value}<br>Maqam (majaribio): Bayati<br>${marks>=70?'✅ Umeelewa, MashaAllah':'⚠️ Sikiliza mwalimu tena, kisha rekodi tena'}</div>`};
- rec.onerror=()=>document.getElementById('res'+i).innerHTML='Mic imekataliwa, ruhusu microphone kwenye Chrome.';
-}
-let tajweed=[
-['Somo 1: Makharij al-Huruf','Mahali herufi zinapotoka: koo, ulimi, midomo.','مخارج الحروف'],
-['Somo 2: Nun Sakinah na Tanwin','Izhar, Idgham, Iqlab, Ikhfa.','أحكام النون الساكنة والتنوين'],
-['Somo 3: Mim Sakinah','Ikhfa Shafawi, Idgham Shafawi, Izhar Shafawi.','أحكام الميم الساكنة'],
-['Somo 4: Madd','Madd Tabii, Madd Muttasil, Madd Munfasil.','المد'],
-['Somo 5: Waqf na Ibtida','Mahali pa kusimama na kuanza kusoma.','الوقف والابتداء']];
-tajList.innerHTML=tajweed.map((l,i)=>`<div class="lesson"><b>${l[0]}</b><p>${l[1]}</p><div class="ar">${l[2]}</div>
-<button class="btn" onclick="teacher('${l[2]}')">🔊 Sauti ya Mwalimu</button>
-<button class="btn green" onclick="recordLesson('${l[2]}','tajRes${i}')">🎤 Rekodi Sauti Yako</button><div id="tajRes${i}"></div></div>`).join('');
-let qaida=[
-['Somo 1: Herufi za Kiarabu','ا ب ت ث ج ح خ د ذ ر ز س ش ص ض ط ظ ع غ ف ق ك ل م ن هـ و ي'],
-['Somo 2: Herufi Zilizounganishwa','با تا ثا جا حا خا'],
-['Somo 3: Harakaat','بَ بِ بُ تَ تِ تُ'],
-['Somo 4: Tanwin','باً بٍ بٌ تاً تٍ تٌ'],
-['Somo 5: Sukun na Shadda','أَبْ إِبْ أُبْ أَبَّ']];
-qaidaList.innerHTML=qaida.map((l,i)=>`<div class="lesson"><b>${l[0]}</b><div class="ar">${l[1]}</div>
-<button class="btn" onclick="teacher('${l[1]}')">🔊 Sauti ya Mwalimu</button>
-<button class="btn green" onclick="recordLesson('${l[1]}','qRes${i}')">🎤 Rekodi Sauti Yako</button><div id="qRes${i}"></div></div>`).join('');
-function recordLesson(target,id){
- let Rec=window.SpeechRecognition||window.webkitSpeechRecognition;if(!Rec)return document.getElementById(id).innerHTML='Tumia Chrome.';
- let rec=new Rec();rec.lang='ar-SA';rec.start();document.getElementById(id).innerHTML='🎤 Soma sasa...';
- rec.onresult=e=>{let said=e.results[0][0].transcript;document.getElementById(id).innerHTML=`<p>Ulichosoma: <b>${said}</b></p><p>✅ Rekodi imepokelewa. Linganisha na sauti ya mwalimu.</p>`};
-}
-fetch('https://api.aladhan.com/v1/timingsByCity?city=Dar%20es%20Salaam&country=Tanzania&method=3').then(r=>r.json()).then(d=>{let t=d.data.timings;prayer.innerHTML=`Fajr ${t.Fajr}<br>Dhuhr ${t.Dhuhr}<br>Asr ${t.Asr}<br>Maghrib ${t.Maghrib}<br>Isha ${t.Isha}`});
+function teacher(t){let u=new SpeechSynthesisUtterance(t);u.lang='ar-SA';u.rate=.7;speechSynthesis.cancel();speechSynthesis.speak(u)}
+fetch('https://api.alquran.cloud/v1/surah').then(r=>r.json()).then(d=>{surah.innerHTML=d.data.map(s=>`<option value="${s.number}">${s.number}. ${s.englishName} - ${s.name}</option>`).join('');
+let saved=JSON.parse(localStorage.getItem('mt_bookmark')||'null');if(saved){surah.value=saved.surah;continueBtn.innerText=`Endelea: Surah ${saved.surah}, Aya ${saved.ayah}`}loadSurah()});
+async function loadSurah(){ayahs.innerHTML='Inapakia...';let r=await fetch(`https://api.alquran.cloud/v1/surah/${surah.value}/ar.alafasy`);let d=await r.json();currentAyahs=d.data.ayahs;
+ayahs.innerHTML=currentAyahs.map((a,i)=>`<div class="ayah" id="ay${i}" onclick="playAyah(${i})">${a.text} <span class="num">۝${a.numberInSurah}</span></div><button class="btn green" onclick="recordCheck(${i})">🎤 Rekodi Aya ${a.numberInSurah}</button><div id="res${i}"></div>`).join('')}
+function playAyah(i){document.querySelectorAll('.ayah').forEach(x=>x.classList.remove('playing'));let el=document.getElementById('ay'+i);el.classList.add('playing');el.scrollIntoView({behavior:'smooth',block:'center'});
+localStorage.setItem('mt_bookmark',JSON.stringify({surah:surah.value,ayah:currentAyahs[i].numberInSurah,index:i}));
+player.src=currentAyahs[i].audio;player.play();player.onended=()=>{if(i+1<currentAyahs.length)playAyah(i+1)}}
+function continueReading(){let s=JSON.parse(localStorage.getItem('mt_bookmark')||'null');if(!s)return alert('Hujahifadhi ulipoishia bado');surah.value=s.surah;loadSurah().then(()=>setTimeout(()=>playAyah(s.index),800))}
+function recordCheck(i){let Rec=window.SpeechRecognition||window.webkitSpeechRecognition;if(!Rec)return alert('Tumia Chrome');
+let rec=new Rec();rec.lang='ar-SA';rec.start();document.getElementById('res'+i).innerHTML='🎤 Soma sasa...';
+rec.onresult=e=>{let said=e.results[0][0].transcript;let target=currentAyahs[i].text.replace(/[ً-ٰٟ]/g,'');let w=target.split(' ');let marks=Math.round(w.filter(x=>said.includes(x)).length/w.length*100);
+document.getElementById('res'+i).innerHTML=`<div class="box">${said}<br><b>Maksi: ${marks}/100</b><br>Qira'at: ${qiraat.value}<br>Maqam: Kurd / Bayati (majaribio)</div>`}}
+let qaida=[['1 Herufi','ا ب ت ث ج ح خ د ذ ر ز س ش ص ض ط ظ ع غ ف ق ك ل م ن هـ و ي'],['2 Herufi Zilizounganishwa','با تا ثا جا حا خا دا ذا'],['3 Harakaat Fatha','بَ تَ ثَ جَ حَ خَ'],['4 Kasra','بِ تِ ثِ جِ حِ خِ'],['5 Damma','بُ تُ ثُ جُ حُ خُ'],['6 Tanwin','باً بٍ بٌ'],['7 Sukun','أَبْ أَتْ أَثْ'],['8 Shadda','أَبَّ أَتَّ'],['9 Madd Alif','بَا تَا ثَا'],['10 Madd Waw','بُو تُو ثُو'],['11 Madd Ya','بِي تِي ثِي'],['12 Leen','بَوْ بَيْ'],['13 Hamza','أَ إِ أُ'],['14 Lam Qamariyya','الْقَمَر'],['15 Lam Shamsiyya','الشَّمْس'],['16 Kusoma Maneno','كَتَبَ قَرَأَ ذَهَبَ'],['17 Kusoma Aya','بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ']];
+qaidaList.innerHTML=qaida.map((l,i)=>`<div class="lesson"><b>${l[0]}</b><div class="ar">${l[1]}</div><button class="btn" onclick="teacher('${l[1]}')">🔊 Mwalimu</button><button class="btn green" onclick="recordLesson('${l[1]}','q${i}')">🎤 Rekodi Yako</button><div id="q${i}"></div></div>`).join('');
+let taj=[['Hidayatul Mustafid 1: Fadhila za Tajweed','فضل علم التجويد'],['2: Lahn Jali na Khafi','اللحن الجلي والخفي'],['3: Makharij','مخارج الحروف'],['4: Sifaat','صفات الحروف'],['5: Nun Sakinah','النون الساكنة والتنوين'],['6: Mim Sakinah','الميم الساكنة'],['7: Madd','المد والقصر'],['8: Waqf','الوقف والابتداء'],['9: Tafkhim na Tarqiq','التفخيم والترقيق'],['10: Idgham','الإدغام']];
+tajList.innerHTML=taj.map((l,i)=>`<div class="lesson"><b>${l[0]}</b><div class="ar">${l[1]}</div><button class="btn" onclick="teacher('${l[1]}')">🔊 Mwalimu</button><button class="btn green" onclick="recordLesson('${l[1]}','t${i}')">🎤 Rekodi Yako</button><div id="t${i}"></div></div>`).join('');
+function recordLesson(target,id){let Rec=window.SpeechRecognition||window.webkitSpeechRecognition;if(!Rec)return alert('Tumia Chrome');let rec=new Rec();rec.lang='ar-SA';rec.start();document.getElementById(id).innerHTML='🎤 Soma...';rec.onresult=e=>document.getElementById(id).innerHTML='Ulichosoma: <b>'+e.results[0][0].transcript+'</b><br>✅ Imerekodiwa'}
+async function loadPrayer(){prayer.innerHTML='Inatafuta...';let r=await fetch(`https://api.aladhan.com/v1/timingsByCity?city=${encodeURIComponent(city.value)}&country=${encodeURIComponent(country.value)}&method=3`);let d=await r.json();let t=d.data.timings;prayer.innerHTML=`<b>${city.value}, ${country.value}</b><br>Fajr ${t.Fajr}<br>Dhuhr ${t.Dhuhr}<br>Asr ${t.Asr}<br>Maghrib ${t.Maghrib}<br>Isha ${t.Isha}`}
+loadPrayer();let savedLang=localStorage.getItem('mt_lang');if(savedLang){lang.value=savedLang;setLang()}
 </script></body></html>
