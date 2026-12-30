@@ -1,1 +1,67 @@
+<!DOCTYPE html>
+<html lang="sw"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mu'inu Tilawah - Qur'an App</title>
+<style>
+*{box-sizing:border-box;font-family:system-ui}body{margin:0;background:#052e16;color:#fff}
+header{padding:16px;background:#064e3b}header b{font-size:22px}header small{color:#a7f3d0}
+.tabs{display:flex;gap:8px;padding:10px;overflow:auto;background:#022c22}
+.tabs button{border:0;padding:10px 14px;border-radius:999px;background:#14532d;color:#fff;white-space:nowrap}
+.tabs button.active{background:#facc15;color:#000;font-weight:800}
+.wrap{padding:14px;max-width:900px;margin:auto}.box{background:#064e3b;padding:14px;border-radius:14px;margin-top:12px}
+select,input{width:100%;padding:11px;border-radius:10px;border:0;margin:6px 0}
+button.btn{width:100%;padding:12px;border:0;border-radius:10px;background:#facc15;font-weight:800;margin-top:8px}
+button.green{background:#22c55e}.hidden{display:none}
+.ayah{font-size:28px;line-height:2;text-align:right;direction:rtl;background:#ecfdf5;color:#052e16;padding:16px;border-radius:12px}
+.word{padding:2px 4px;border-radius:6px}.word.on{background:#facc15}
+.big{font-size:42px;text-align:center;font-weight:900}.center{text-align:center}
+</style></head><body>
+<header><b>🕌 Mu'inu Tilawah</b><br><small>Soma • Sikiliza • Jifunze Tajweed</small></header>
+<div class="tabs">
+<button class="active" onclick="show('quran',this)">Qur'an</button>
+<button onclick="show('mwalimu',this)">Mwalimu AI 🎤</button>
+<button onclick="show('adhana',this)">Adhana</button>
+<button onclick="show('dhikri',this)">Dhikri</button>
+<button onclick="show('vitabu',this)">Vitabu</button>
+</div>
+<div class="wrap">
+<div id="quran"><div class="box"><b>Chagua Surah na Mode</b>
+<select id="surah"></select>
+<select id="mode"><option value="word">Audio + Word</option><option value="audio">Audio Pekee</option></select>
+<select id="qiraat"><option>Hafs 'an 'Asim</option><option>Warsh 'an Nafi'</option><option>Qalun 'an Nafi'</option></select>
+<button class="btn" onclick="loadSurah()">Pakia Surah</button>
+<audio id="player" controls style="width:100%;margin-top:10px"></audio></div>
+<div class="box"><div id="ayahBox" class="ayah">Chagua surah kisha bonyeza Pakia</div><p id="trans" class="center"></p></div></div>
 
+<div id="mwalimu" class="hidden"><div class="box"><b>🎤 Soma, Mfumo Ukusikilize</b>
+<p>Soma: <b>بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</b></p>
+<button class="btn green" onclick="listen()">Anza Kusoma 🎤</button><div id="result"></div></div></div>
+
+<div id="adhana" class="hidden"><div class="box"><b>🕌 Muda wa Swala - Dar es Salaam</b><div id="prayer">Inapakia...</div>
+<button class="btn" onclick="adhanAudio.play()">Sikiliza Adhana</button>
+<audio id="adhanAudio" src="https://www.islamcan.com/audio/adhan/azan1.mp3"></audio></div></div>
+
+<div id="dhikri" class="hidden"><div class="box center"><b id="dhikrName">SubhanAllah</b><div class="big" id="count">0</div>
+<button class="btn" onclick="count++;document.getElementById('count').innerText=count">Hesabu +1</button>
+<button class="btn green" onclick="nextDhikr()">Dhikri Inayofuata</button></div></div>
+
+<div id="vitabu" class="hidden">
+<div class="box"><b>📚 Qaidatu Nuraniyya</b><p>Somo 1: ا ب ت ث ج ح خ</p><p>Somo 2: Herufi zilizounganishwa</p><p>Somo 3: Fatha, Kasra, Damma</p></div>
+<div class="box"><b>📖 Tajweed</b><p>Makharij, Nun Sakinah, Madd, Waqf</p></div></div>
+</div>
+<script>
+let count=0,dhikrs=['SubhanAllah','Alhamdulillah','Allahu Akbar','La ilaha illallah'],di=0,timer;
+function show(id,btn){document.querySelectorAll('.tabs button').forEach(b=>b.classList.remove('active'));btn.classList.add('active');['quran','mwalimu','adhana','dhikri','vitabu'].forEach(x=>document.getElementById(x).classList.toggle('hidden',x!==id))}
+function nextDhikr(){di=(di+1)%dhikrs.length;count=0;dhikrName.innerText=dhikrs[di];document.getElementById('count').innerText=0}
+fetch('https://api.alquran.cloud/v1/surah').then(r=>r.json()).then(d=>{surah.innerHTML=d.data.map(s=>`<option value="${s.number}">${s.number}. ${s.englishName} - ${s.name}</option>`).join('')});
+async function loadSurah(){let r=await fetch(`https://api.alquran.cloud/v1/surah/${surah.value}/ar.alafasy`);let d=await r.json();let first=d.data.ayahs[0];
+ayahBox.innerHTML=first.text.split(' ').map((w,i)=>`<span class="word" id="w${i}">${w}</span>`).join(' ');
+trans.innerText=d.data.englishName+' - Aya 1 / '+d.data.numberOfAyahs;player.src=first.audio;player.play();clearInterval(timer);
+if(mode.value==='word'){let words=first.text.split(' '),i=0;timer=setInterval(()=>{document.querySelectorAll('.word').forEach(w=>w.classList.remove('on'));let el=document.getElementById('w'+i);if(el)el.classList.add('on');i++;if(i>=words.length)clearInterval(timer)},700)}}
+function listen(){let Rec=window.SpeechRecognition||window.webkitSpeechRecognition;if(!Rec)return result.innerHTML='Tumia Chrome kwa Mic';
+let rec=new Rec();rec.lang='ar-SA';rec.start();result.innerHTML='🎤 Inakusikiliza... soma sasa';
+rec.onresult=e=>{let said=e.results[0][0].transcript;let ok='بسم الله الرحمن الرحيم'.split(' ').filter(w=>said.includes(w)).length;let marks=Math.round(ok/4*100);
+result.innerHTML=`<p>Ulichosoma: <b>${said}</b></p><p><b>Maksi: ${marks}/100</b></p><p>Qira'at: <b>${qiraat.value}</b></p><p>Maqam (majaribio): <b>Bayati</b></p>`};
+rec.onerror=()=>result.innerHTML='Mic imekataliwa, ruhusu microphone.'}
+fetch('https://api.aladhan.com/v1/timingsByCity?city=Dar%20es%20Salaam&country=Tanzania&method=3').then(r=>r.json()).then(d=>{let t=d.data.timings;prayer.innerHTML=`Fajr ${t.Fajr}<br>Dhuhr ${t.Dhuhr}<br>Asr ${t.Asr}<br>Maghrib ${t.Maghrib}<br>Isha ${t.Isha}`});
+</script></body></html>
