@@ -14,6 +14,7 @@ header{padding:18px;background:linear-gradient(135deg,#052e16,#047857);color:#ff
 .wrap{padding:14px;max-width:950px;margin:auto}.box{background:var(--card);padding:16px;border-radius:18px;margin-top:12px}
 select,input{width:100%;padding:13px;border-radius:12px;border:0;margin:6px 0;font-size:16px}
 .btn{display:block;text-align:center;text-decoration:none;width:100%;padding:14px;border:0;border-radius:14px;background:var(--accent);font-weight:800;margin-top:9px;color:#000}
+.btn:disabled{opacity:.4}
 .green{background:#22c55e;color:#fff}.red{background:#ef4444;color:#fff}.blue{background:#38bdf8}.hidden{display:none!important}
 .mushaf{background:#fffdf4;color:#1a1a1a;border:10px solid #c8a29a;outline:3px solid #8d6e63;outline-offset:-18px;border-radius:6px;padding:30px 24px;margin-top:14px;position:relative;touch-action:pan-y}
 .mtop{display:flex;justify-content:space-between;font-family:Amiri,serif;font-size:20px;color:#6d4c41;border-bottom:1px solid #d7ccc8;padding-bottom:6px}
@@ -32,7 +33,7 @@ select,input{width:100%;padding:13px;border-radius:12px;border:0;margin:6px 0;fo
 .ar{font-family:Amiri,serif;font-size:30px;text-align:center;direction:rtl;line-height:2.1;background:#000;color:#fff;padding:12px;border-radius:12px}
 .note{opacity:.85;line-height:1.6}.center{text-align:center}
 .colors{display:flex;gap:10px}.colors button{width:44px;height:44px;border-radius:50%;border:3px solid #fff}
-.pdfwrap{background:#fff;border-radius:14px;padding:4px;text-align:center}.pdfwrap canvas{width:100%;height:auto}
+.pdfwrap{background:#fff;border-radius:10px;padding:0;text-align:center;margin:0 -12px}.pdfwrap canvas{width:100%;height:auto;display:block}
 .row{display:flex;gap:8px}.row .btn{flex:1}
 details.lesson summary{font-weight:800;cursor:pointer}
 .explain{background:#fff8e1;color:#222;padding:16px;border-radius:16px;margin-top:12px;line-height:1.8}
@@ -47,15 +48,16 @@ details.lesson summary{font-weight:800;cursor:pointer}
 <div id="continueBox" class="hidden">
 <div class="row"><button class="btn green" onclick="continueAs('read')" id="tContRead"></button>
 <button class="btn blue" onclick="continueAs('listen')" id="tContListen"></button></div></div>
+<div id="audioControls">
 <audio id="player" controls style="width:100%;margin-top:10px"></audio>
 <div class="row"><button class="btn blue" onclick="seekAudio(-10)">⏪ 10s</button>
 <button class="btn blue" onclick="seekAudio(10)">10s ⏩</button></div>
 <div class="row"><button class="btn" onclick="nextSurah(-1)" id="tPrevSurah"></button>
 <button class="btn" onclick="nextSurah(1)" id="tNextSurah"></button></div>
-<button class="btn green hidden" id="saveListenBtn" onclick="saveListening()"></button>
+<button class="btn green hidden" id="saveListenBtn" onclick="saveListening()"></button></div>
 <p class="note" id="tNote"></p></div>
 <div id="ayahs" class="mushaf"></div>
-<div id="pageControls">
+<div id="pageControls" class="hidden">
 <div class="row"><button class="btn blue" onclick="turnPage(1)" id="tNextPage"></button>
 <button class="btn blue" onclick="turnPage(-1)" id="tPrevPage"></button></div>
 <button class="btn green" onclick="savePage()" id="tSavePage"></button>
@@ -90,6 +92,7 @@ details.lesson summary{font-weight:800;cursor:pointer}
 <button class="btn blue" onclick="pdfTurn('taj',-1)">▶</button></div>
 <a class="btn green dlT" href="hidayatul_mustafid.pdf" download="Hidayatul-Mustafid.pdf"></a>
 <button class="btn shareBtn" onclick="sharePdf('hidayatul_mustafid.pdf','Hidayatul Mustafid')"></button>
+<div class="explain" id="tajExplain"></div>
 </div></div>
 
 <div id="page-adhana" class="hidden"><div class="box"><b id="tAdhana"></b>
@@ -112,7 +115,7 @@ details.lesson summary{font-weight:800;cursor:pointer}
 <p class="note" id="tChooseAdhan"></p>
 <select class="adhanSelect" id="settingsAdhan" onchange="chooseAdhan(this.value)"></select>
 <label class="note"><input type="checkbox" id="adhanAlarm" style="width:auto" onchange="toggleAlarm(this)"> <span id="tAlarm"></span></label>
-<button class="btn green" onclick="saveSettings()" id="tSaveSettings"></button>
+<button class="btn green" id="saveSettingsBtn" onclick="saveSettings()"></button>
 <p class="note" id="tAlarmNote"></p></div></div>
 
 <div id="page-dhikri" class="hidden"><div class="box"><b id="tDhikri"></b>
@@ -123,55 +126,125 @@ details.lesson summary{font-weight:800;cursor:pointer}
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(function(){});
 pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
 var L={
-sw:{sub:"Soma - Sikiliza - Jifunze",tabs:["Quran Full","Tathmini","Qaidatu Nuraniyya","Tajweed","Adhana","Settings","Dhikri"],choose:"Chagua Surah, itajipakia auto",modes:["Sauti + Maandishi Yanayotembea","Sikiliza Pekee","Soma Mwenyewe - Swipe Ukurasa"],cont:"Endelea Ulipoishia",contRead:"📖 Soma",contListen:"🎧 Sikiliza",saveListen:"Save Ulipoishia Kusikiliza",note:"Bonyeza aya kuisikiliza. Surah ikiisha, inayofuata inaanza auto. Hafs, Mishary Alafasy.",rec:"Tathmini - Jipime Hifadhi Yako",recNote:"Hide: maneno unayotamka yanatokea, jina la surah linaonekana, makosa yanawaka nyekundu.",view:"View Quran",hide:"Hide Quran",start:"Anza Kurekodi",stop:"Stop - Pumzika",complete:"Complete - Majibu",adhana:"Adhana",location:"Tumia Location ya Simu Yangu",settings:"Settings",lang:"Chagua Lugha",theme:"Theme",color:"Rangi Unayoipenda",alarm:"Adhana ilie muda wa swala ukifika",chooseAdhan:"Kwanza Chagua Adhana Unayoipenda",mustChoose:"Lazima uchague adhana kwanza kabla ya ku-save",savedOk:"Ime-save vizuri",saveSettings:"Save Settings",alarmNote:"Acha app wazi, au usiifunge kabisa.",qaida:"Qaidatu Nuraniyya",dhikri:"Hisnul Muslim - Dhikri Zote Zenye Dalili",next:"Ukurasa Unaofuata ◀",prev:"▶ Ukurasa Uliopita",save:"Save Ukurasa Huu",unsave:"Unsave - Ondoa Save",saved:"Ume-save ukurasa",nextS:"Surah Inayofuata ⏭",prevS:"⏮ Surah Iliyopita",dl:"⬇ Download PDF",share:"📤 Share / Tuma kwa Wengine",search:"Tafuta dhikri...",mistakes:"Ona Makosa Yangu Yote",correction:"🎧 Correction - Sheikh Mishary Asome",dhikriAbout:"Mlango huu ni wa mahali hapa:",adhanNames:["-- Chagua Adhana --","Adhana ya Makkah","Adhana ya Madinah","Adhana - Mishary","Adhana - Kurdi"]},
-en:{sub:"Read - Listen - Learn",tabs:["Full Quran","Assessment","Qaidatu Nuraniyya","Tajweed","Adhan","Settings","Dhikr"],choose:"Choose Surah, it loads automatically",modes:["Audio + Moving Text","Listen Only","Read Yourself - Swipe Page"],cont:"Continue Where You Stopped",contRead:"📖 Read",contListen:"🎧 Listen",saveListen:"Save Listening Position",note:"Tap an ayah. When a surah ends, the next starts automatically. Hafs, Mishary Alafasy.",rec:"Assessment - Test Your Memorisation",recNote:"Hide: your words appear, the surah name is shown, mistakes glow red.",view:"View Quran",hide:"Hide Quran",start:"Start Recording",stop:"Stop - Rest",complete:"Complete - Results",adhana:"Adhan",location:"Use My Phone Location",settings:"Settings",lang:"Choose Language",theme:"Theme",color:"Your Favourite Colour",alarm:"Play adhan at prayer time",chooseAdhan:"First Choose Your Favourite Adhan",mustChoose:"You must choose an adhan before saving",savedOk:"Saved successfully",saveSettings:"Save Settings",alarmNote:"Keep the app open.",qaida:"Qaidatu Nuraniyya",dhikri:"Hisnul Muslim - All Dhikr With Evidence",next:"Next Page ◀",prev:"▶ Previous Page",save:"Save This Page",unsave:"Unsave This Page",saved:"Saved page",nextS:"Next Surah ⏭",prevS:"⏮ Previous Surah",dl:"⬇ Download PDF",share:"📤 Share With Others",search:"Search dhikr...",mistakes:"See All My Mistakes",correction:"🎧 Correction - Sheikh Mishary Recites",dhikriAbout:"This chapter is for this occasion:",adhanNames:["-- Choose Adhan --","Makkah Adhan","Madinah Adhan","Adhan - Mishary","Adhan - Kurdi"]},
-ar:{sub:"اقرأ - استمع - تعلم",tabs:["القرآن الكامل","التقييم","القاعدة النورانية","التجويد","الأذان","الإعدادات","الذكر"],choose:"اختر السورة",modes:["صوت + نص متحرك","استماع فقط","اقرأ بنفسك"],cont:"تابع من حيث توقفت",contRead:"📖 اقرأ",contListen:"🎧 استمع",saveListen:"احفظ موضع الاستماع",note:"اضغط الآية. عند انتهاء السورة تبدأ التالية",rec:"التقييم - اختبر حفظك",recNote:"تظهر كلماتك واسم السورة، والأخطاء بالأحمر",view:"إظهار القرآن",hide:"إخفاء القرآن",start:"ابدأ التسجيل",stop:"إيقاف",complete:"إكمال",adhana:"الأذان",location:"استخدم موقعي",settings:"الإعدادات",lang:"اختر اللغة",theme:"المظهر",color:"اللون",alarm:"تشغيل الأذان عند الصلاة",chooseAdhan:"اختر الأذان أولا",mustChoose:"يجب اختيار الأذان قبل الحفظ",savedOk:"تم الحفظ",saveSettings:"احفظ الإعدادات",alarmNote:"اترك التطبيق مفتوحا",qaida:"القاعدة النورانية",dhikri:"حصن المسلم - كل الأذكار بالأدلة",next:"الصفحة التالية",prev:"الصفحة السابقة",save:"احفظ هذه الصفحة",unsave:"إلغاء الحفظ",saved:"حفظت الصفحة",nextS:"السورة التالية",prevS:"السورة السابقة",dl:"⬇ تحميل PDF",share:"📤 مشاركة",search:"ابحث...",mistakes:"انظر كل أخطائي",correction:"🎧 تصحيح - الشيخ مشاري يقرأ",dhikriAbout:"هذا الباب لهذا الموضع:",adhanNames:["-- اختر الأذان --","أذان مكة","أذان المدينة","أذان مشاري","أذان كردي"]},
-zh:{sub:"阅读 - 聆听 - 学习",tabs:["完整古兰经","评估","努拉尼基础","塔吉维德","宣礼","设置","记念"],choose:"选择章节",modes:["音频 + 移动文字","仅聆听","自己阅读 - 滑动翻页"],cont:"继续上次阅读",contRead:"📖 阅读",contListen:"🎧 聆听",saveListen:"保存聆听位置",note:"点击经文。章节结束后自动播放下一章",rec:"评估 - 测试你的背诵",recNote:"你说的话会显示，错误变红",view:"显示古兰经",hide:"隐藏古兰经",start:"开始录音",stop:"停止休息",complete:"完成查看结果",adhana:"宣礼",location:"使用我的位置",settings:"设置",lang:"选择语言",theme:"主题",color:"你喜欢的颜色",alarm:"礼拜时播放宣礼",chooseAdhan:"先选择你喜欢的宣礼",mustChoose:"保存前必须选择宣礼",savedOk:"保存成功",saveSettings:"保存设置",alarmNote:"保持应用打开",qaida:"努拉尼基础",dhikri:"穆斯林堡垒 - 全部记念词",next:"下一页",prev:"上一页",save:"保存此页",unsave:"取消保存",saved:"已保存页",nextS:"下一章",prevS:"上一章",dl:"⬇ 下载 PDF",share:"📤 分享",search:"搜索...",mistakes:"查看我的所有错误",correction:"🎧 纠正 - Mishary 朗读",dhikriAbout:"这一章用于这个场合:",adhanNames:["-- 选择宣礼 --","麦加宣礼","麦地那宣礼","宣礼 - Mishary","宣礼 - Kurdi"]},
-fr:{sub:"Lire - Ecouter - Apprendre",tabs:["Coran Complet","Evaluation","Qaidatu Nuraniyya","Tajweed","Adhan","Parametres","Dhikr"],choose:"Choisir la Sourate",modes:["Audio + Texte Mobile","Ecouter Seulement","Lire Vous-meme - Balayer"],cont:"Continuer la Lecture",contRead:"📖 Lire",contListen:"🎧 Ecouter",saveListen:"Sauvegarder la Position d'Ecoute",note:"Touchez un verset. La sourate suivante commence automatiquement",rec:"Evaluation - Testez Votre Memorisation",recNote:"Vos mots apparaissent, les erreurs en rouge",view:"Voir le Coran",hide:"Cacher le Coran",start:"Commencer",stop:"Stop - Pause",complete:"Complete - Resultat",adhana:"Adhan",location:"Utiliser Ma Position",settings:"Parametres",lang:"Choisir la Langue",theme:"Theme",color:"Votre Couleur",alarm:"Jouer adhan a la priere",chooseAdhan:"Choisissez d'Abord Votre Adhan",mustChoose:"Choisissez un adhan avant de sauvegarder",savedOk:"Sauvegarde reussie",saveSettings:"Sauvegarder",alarmNote:"Gardez app ouverte",qaida:"Qaidatu Nuraniyya",dhikri:"Hisnul Muslim - Tous les Dhikr",next:"Page Suivante",prev:"Page Precedente",save:"Sauvegarder Cette Page",unsave:"Retirer la Sauvegarde",saved:"Page sauvegardee",nextS:"Sourate Suivante",prevS:"Sourate Precedente",dl:"⬇ Telecharger PDF",share:"📤 Partager",search:"Rechercher...",mistakes:"Voir Toutes Mes Erreurs",correction:"🎧 Correction - Sheikh Mishary Recite",dhikriAbout:"Ce chapitre est pour cette occasion:",adhanNames:["-- Choisir Adhan --","Adhan de Makkah","Adhan de Madinah","Adhan - Mishary","Adhan - Kurdi"]}};
+sw:{sub:"Soma - Sikiliza - Jifunze",tabs:["Quran Full","Tathmini","Qaidatu Nuraniyya","Tajweed","Adhana","Settings","Dhikri"],choose:"Chagua Surah, itajipakia auto",modes:["Sauti + Maandishi Yanayotembea","Sikiliza Pekee","Soma Mwenyewe - Swipe Ukurasa"],cont:"Endelea Ulipoishia",contRead:"📖 Soma",contListen:"🎧 Sikiliza",saveListen:"Save Ulipoishia Kusikiliza",note:"Bonyeza aya kuisikiliza. Surah ikiisha, inayofuata inaanza auto. Hafs, Mishary Alafasy.",rec:"Tathmini - Jipime Hifadhi Yako",recNote:"Hide: maneno unayotamka yanatokea, jina la surah linaonekana, makosa yanawaka nyekundu.",view:"View Quran",hide:"Hide Quran",start:"Anza Kurekodi",stop:"Stop - Pumzika",complete:"Complete - Majibu",adhana:"Adhana",location:"Tumia Location ya Simu Yangu",settings:"Settings",lang:"Chagua Lugha",theme:"Theme",color:"Rangi Unayoipenda",alarm:"Adhana ilie muda wa swala ukifika",chooseAdhan:"Kwanza Chagua Adhana Unayoipenda",mustChoose:"Lazima uchague adhana kwanza kabla ya ku-save",savedOk:"Ime-save vizuri",saveSettings:"Save Settings",alarmNote:"Acha app wazi, au usiifunge kabisa.",qaida:"Qaidatu Nuraniyya",dhikri:"Hisnul Muslim - Dhikri Zote Zenye Dalili",next:"Ukurasa Unaofuata ◀",prev:"▶ Ukurasa Uliopita",save:"Save Ukurasa Huu",unsave:"Unsave - Ondoa Save",saved:"Ume-save ukurasa",nextS:"Surah Inayofuata ⏭",prevS:"⏮ Surah Iliyopita",dl:"⬇ Download PDF",share:"📤 Share / Tuma kwa Wengine",search:"Tafuta dhikri: asubuhi, kulala, msikiti...",mistakes:"Ona Makosa Yangu Yote",correction:"🎧 Correction - Sheikh Mishary Asome",dhikriAbout:"Mlango huu ni wa mahali hapa:",tarjama:"Tarjama ya Ukurasa Huu:",adhanNames:["-- Chagua Adhana --","Adhana ya Makkah","Adhana ya Madinah","Adhana - Mishary","Adhana - Kurdi"]},
+en:{sub:"Read - Listen - Learn",tabs:["Full Quran","Assessment","Qaidatu Nuraniyya","Tajweed","Adhan","Settings","Dhikr"],choose:"Choose Surah, it loads automatically",modes:["Audio + Moving Text","Listen Only","Read Yourself - Swipe Page"],cont:"Continue Where You Stopped",contRead:"📖 Read",contListen:"🎧 Listen",saveListen:"Save Listening Position",note:"Tap an ayah. When a surah ends, the next starts automatically. Hafs, Mishary Alafasy.",rec:"Assessment - Test Your Memorisation",recNote:"Hide: your words appear, the surah name is shown, mistakes glow red.",view:"View Quran",hide:"Hide Quran",start:"Start Recording",stop:"Stop - Rest",complete:"Complete - Results",adhana:"Adhan",location:"Use My Phone Location",settings:"Settings",lang:"Choose Language",theme:"Theme",color:"Your Favourite Colour",alarm:"Play adhan at prayer time",chooseAdhan:"First Choose Your Favourite Adhan",mustChoose:"You must choose an adhan before saving",savedOk:"Saved successfully",saveSettings:"Save Settings",alarmNote:"Keep the app open.",qaida:"Qaidatu Nuraniyya",dhikri:"Hisnul Muslim - All Dhikr With Evidence",next:"Next Page ◀",prev:"▶ Previous Page",save:"Save This Page",unsave:"Unsave This Page",saved:"Saved page",nextS:"Next Surah ⏭",prevS:"⏮ Previous Surah",dl:"⬇ Download PDF",share:"📤 Share With Others",search:"Search dhikr: morning, sleep, mosque...",mistakes:"See All My Mistakes",correction:"🎧 Correction - Sheikh Mishary Recites",dhikriAbout:"This chapter is for this occasion:",tarjama:"Explanation of This Page:",adhanNames:["-- Choose Adhan --","Makkah Adhan","Madinah Adhan","Adhan - Mishary","Adhan - Kurdi"]},
+ar:{sub:"اقرأ - استمع - تعلم",tabs:["القرآن الكامل","التقييم","القاعدة النورانية","التجويد","الأذان","الإعدادات","الذكر"],choose:"اختر السورة",modes:["صوت + نص متحرك","استماع فقط","اقرأ بنفسك"],cont:"تابع من حيث توقفت",contRead:"📖 اقرأ",contListen:"🎧 استمع",saveListen:"احفظ موضع الاستماع",note:"اضغط الآية. عند انتهاء السورة تبدأ التالية",rec:"التقييم - اختبر حفظك",recNote:"تظهر كلماتك واسم السورة، والأخطاء بالأحمر",view:"إظهار القرآن",hide:"إخفاء القرآن",start:"ابدأ التسجيل",stop:"إيقاف",complete:"إكمال",adhana:"الأذان",location:"استخدم موقعي",settings:"الإعدادات",lang:"اختر اللغة",theme:"المظهر",color:"اللون",alarm:"تشغيل الأذان عند الصلاة",chooseAdhan:"اختر الأذان أولا",mustChoose:"يجب اختيار الأذان قبل الحفظ",savedOk:"تم الحفظ",saveSettings:"احفظ الإعدادات",alarmNote:"اترك التطبيق مفتوحا",qaida:"القاعدة النورانية",dhikri:"حصن المسلم - كل الأذكار بالأدلة",next:"الصفحة التالية",prev:"الصفحة السابقة",save:"احفظ هذه الصفحة",unsave:"إلغاء الحفظ",saved:"حفظت الصفحة",nextS:"السورة التالية",prevS:"السورة السابقة",dl:"⬇ تحميل PDF",share:"📤 مشاركة",search:"ابحث: الصباح، النوم، المسجد...",mistakes:"انظر كل أخطائي",correction:"🎧 تصحيح - الشيخ مشاري يقرأ",dhikriAbout:"هذا الباب لهذا الموضع:",tarjama:"شرح هذه الصفحة:",adhanNames:["-- اختر الأذان --","أذان مكة","أذان المدينة","أذان مشاري","أذان كردي"]},
+zh:{sub:"阅读 - 聆听 - 学习",tabs:["完整古兰经","评估","努拉尼基础","塔吉维德","宣礼","设置","记念"],choose:"选择章节",modes:["音频 + 移动文字","仅聆听","自己阅读 - 滑动翻页"],cont:"继续上次阅读",contRead:"📖 阅读",contListen:"🎧 聆听",saveListen:"保存聆听位置",note:"点击经文。章节结束后自动播放下一章",rec:"评估 - 测试你的背诵",recNote:"你说的话会显示，错误变红",view:"显示古兰经",hide:"隐藏古兰经",start:"开始录音",stop:"停止休息",complete:"完成查看结果",adhana:"宣礼",location:"使用我的位置",settings:"设置",lang:"选择语言",theme:"主题",color:"你喜欢的颜色",alarm:"礼拜时播放宣礼",chooseAdhan:"先选择你喜欢的宣礼",mustChoose:"保存前必须选择宣礼",savedOk:"保存成功",saveSettings:"保存设置",alarmNote:"保持应用打开",qaida:"努拉尼基础",dhikri:"穆斯林堡垒 - 全部记念词",next:"下一页",prev:"上一页",save:"保存此页",unsave:"取消保存",saved:"已保存页",nextS:"下一章",prevS:"上一章",dl:"⬇ 下载 PDF",share:"📤 分享",search:"搜索:早上、睡觉、清真寺...",mistakes:"查看我的所有错误",correction:"🎧 纠正 - Mishary 朗读",dhikriAbout:"这一章用于这个场合:",tarjama:"本页说明:",adhanNames:["-- 选择宣礼 --","麦加宣礼","麦地那宣礼","宣礼 - Mishary","宣礼 - Kurdi"]},
+fr:{sub:"Lire - Ecouter - Apprendre",tabs:["Coran Complet","Evaluation","Qaidatu Nuraniyya","Tajweed","Adhan","Parametres","Dhikr"],choose:"Choisir la Sourate",modes:["Audio + Texte Mobile","Ecouter Seulement","Lire Vous-meme - Balayer"],cont:"Continuer la Lecture",contRead:"📖 Lire",contListen:"🎧 Ecouter",saveListen:"Sauvegarder la Position d'Ecoute",note:"Touchez un verset. La sourate suivante commence automatiquement",rec:"Evaluation - Testez Votre Memorisation",recNote:"Vos mots apparaissent, les erreurs en rouge",view:"Voir le Coran",hide:"Cacher le Coran",start:"Commencer",stop:"Stop - Pause",complete:"Complete - Resultat",adhana:"Adhan",location:"Utiliser Ma Position",settings:"Parametres",lang:"Choisir la Langue",theme:"Theme",color:"Votre Couleur",alarm:"Jouer adhan a la priere",chooseAdhan:"Choisissez d'Abord Votre Adhan",mustChoose:"Choisissez un adhan avant de sauvegarder",savedOk:"Sauvegarde reussie",saveSettings:"Sauvegarder",alarmNote:"Gardez app ouverte",qaida:"Qaidatu Nuraniyya",dhikri:"Hisnul Muslim - Tous les Dhikr",next:"Page Suivante",prev:"Page Precedente",save:"Sauvegarder Cette Page",unsave:"Retirer la Sauvegarde",saved:"Page sauvegardee",nextS:"Sourate Suivante",prevS:"Sourate Precedente",dl:"⬇ Telecharger PDF",share:"📤 Partager",search:"Rechercher: matin, sommeil, mosquee...",mistakes:"Voir Toutes Mes Erreurs",correction:"🎧 Correction - Sheikh Mishary Recite",dhikriAbout:"Ce chapitre est pour cette occasion:",tarjama:"Explication de Cette Page:",adhanNames:["-- Choisir Adhan --","Adhan de Makkah","Adhan de Madinah","Adhan - Mishary","Adhan - Kurdi"]}};
 var qaidaExplain={
-sw:[[1,3,"<b>Darsa: Herufi za Kiarabu.</b> Jifunze majina na sauti za herufi 28, kuanzia Alif mpaka Ya. Soma kila herufi peke yake taratibu."],
-[4,7,"<b>Darsa: Herufi Zilizounganishwa.</b> Herufi zinabadilika umbo zikiwa mwanzo, katikati na mwisho wa neno."],
-[8,12,"<b>Darsa: Fatha, Kasra, Damma.</b> Fatha ni sauti 'a', Kasra 'i', Damma 'u'. Soma: Ba, Bi, Bu."],
-[13,16,"<b>Darsa: Tanwin.</b> Fathatain 'an', Kasratain 'in', Dammatain 'un'. Sauti ya Nun inasikika mwishoni."],
-[17,20,"<b>Darsa: Sukun na Shadda.</b> Sukun herufi haina haraka. Shadda herufi inasomwa mara mbili kwa nguvu."],
-[21,25,"<b>Darsa: Madd na Leen.</b> Madd ni kuvuta sauti haraka 2: Baa, Boo, Bee. Leen ni Waw na Ya yenye Sukun baada ya Fatha: Baw, Bay."],
-[26,29,"<b>Darsa: Lam na Herufi za Juu.</b> Al-Qamar Lam inasomwa, Ash-Shams haionekani. Herufi za tafkhim zinasomwa kwa unene."],
-[30,99,"<b>Darsa: Kusoma Maneno na Aya.</b> Unganisha yote uliyojifunza, soma maneno kisha aya fupi taratibu kwa Tajweed."]],
-en:[[1,3,"<b>Lesson: Arabic Letters.</b> Learn the names and sounds of the 28 letters, Alif to Ya."],
-[4,7,"<b>Lesson: Joined Letters.</b> Letters change shape at the start, middle and end of a word."],
-[8,12,"<b>Lesson: Fatha, Kasra, Damma.</b> Fatha is 'a', Kasra 'i', Damma 'u': Ba, Bi, Bu."],
-[13,16,"<b>Lesson: Tanwin.</b> Fathatain 'an', Kasratain 'in', Dammatain 'un'."],
-[17,20,"<b>Lesson: Sukun and Shadda.</b> Sukun has no vowel. Shadda doubles the letter."],
-[21,25,"<b>Lesson: Madd and Leen.</b> Madd stretches 2 counts: Baa, Boo, Bee. Leen: Baw, Bay."],
-[26,29,"<b>Lesson: Lam.</b> Al-Qamar Lam is read, Ash-Shams Lam is silent."],
-[30,99,"<b>Lesson: Reading Words and Ayahs.</b> Join everything and read slowly with Tajweed."]],
-ar:[[1,3,"<b>الدرس: الحروف العربية.</b> تعلم أسماء الحروف الثمانية والعشرين وأصواتها."],
-[4,7,"<b>الدرس: الحروف المتصلة.</b> يتغير شكل الحرف في أول الكلمة ووسطها وآخرها."],
+sw:[[1,3,"<b>Darsa: Herufi za Kiarabu.</b> Majina na sauti za herufi 28, Alif mpaka Ya."],
+[4,7,"<b>Darsa: Herufi Zilizounganishwa.</b> Umbo hubadilika mwanzo, katikati na mwisho wa neno."],
+[8,12,"<b>Darsa: Fatha, Kasra, Damma.</b> 'a', 'i', 'u': Ba, Bi, Bu."],
+[13,16,"<b>Darsa: Tanwin.</b> 'an', 'in', 'un'."],
+[17,20,"<b>Darsa: Sukun na Shadda.</b> Sukun haina haraka, Shadda ni mara mbili."],
+[21,25,"<b>Darsa: Madd na Leen.</b> Madd haraka 2: Baa, Boo, Bee. Leen: Baw, Bay."],
+[26,29,"<b>Darsa: Lam.</b> Al-Qamar inasomwa, Ash-Shams haionekani."],
+[30,99,"<b>Darsa: Kusoma Maneno na Aya.</b> Soma taratibu kwa Tajweed."]],
+en:[[1,3,"<b>Lesson: Arabic Letters.</b> The 28 letters, Alif to Ya."],
+[4,7,"<b>Lesson: Joined Letters.</b> Shape changes by position."],
+[8,12,"<b>Lesson: Fatha, Kasra, Damma.</b> Ba, Bi, Bu."],
+[13,16,"<b>Lesson: Tanwin.</b> an, in, un."],
+[17,20,"<b>Lesson: Sukun and Shadda.</b>"],
+[21,25,"<b>Lesson: Madd and Leen.</b> Stretch 2 counts."],
+[26,29,"<b>Lesson: Lam.</b> Al-Qamar is read, Ash-Shams is silent."],
+[30,99,"<b>Lesson: Reading Words and Ayahs.</b> Slowly with Tajweed."]],
+ar:[[1,3,"<b>الدرس: الحروف العربية.</b> الحروف الثمانية والعشرون."],
+[4,7,"<b>الدرس: الحروف المتصلة.</b>"],
 [8,12,"<b>الدرس: الفتحة والكسرة والضمة.</b> بَ بِ بُ"],
 [13,16,"<b>الدرس: التنوين.</b> باً بٍ بٌ"],
-[17,20,"<b>الدرس: السكون والشدة.</b> السكون بلا حركة، والشدة تضعيف الحرف."],
-[21,25,"<b>الدرس: المد واللين.</b> المد حركتان: با بو بي."],
-[26,29,"<b>الدرس: اللام.</b> القمر تقرأ، الشمس لا تقرأ."],
-[30,99,"<b>الدرس: قراءة الكلمات والآيات.</b> اقرأ ببطء مع التجويد."]],
-zh:[[1,3,"<b>课程:阿拉伯字母。</b>学习28个字母的名称和发音。"],
-[4,7,"<b>课程:连接字母。</b>字母在词首、词中、词尾形状不同。"],
-[8,12,"<b>课程:Fatha、Kasra、Damma。</b>Ba、Bi、Bu。"],
-[13,16,"<b>课程:Tanwin。</b>an、in、un。"],
+[17,20,"<b>الدرس: السكون والشدة.</b>"],
+[21,25,"<b>الدرس: المد واللين.</b>"],
+[26,29,"<b>الدرس: اللام.</b> القمر والشمس."],
+[30,99,"<b>الدرس: قراءة الكلمات والآيات.</b>"]],
+zh:[[1,3,"<b>课程:阿拉伯字母。</b>28个字母。"],
+[4,7,"<b>课程:连接字母。</b>"],
+[8,12,"<b>课程:Fatha、Kasra、Damma。</b>"],
+[13,16,"<b>课程:Tanwin。</b>"],
 [17,20,"<b>课程:Sukun 和 Shadda。</b>"],
-[21,25,"<b>课程:Madd 和 Leen。</b>延长2拍。"],
-[26,29,"<b>课程:Lam。</b>Al-Qamar 读出,Ash-Shams 不读。"],
-[30,99,"<b>课程:阅读单词和经文。</b>慢慢读。"]],
-fr:[[1,3,"<b>Lecon: Lettres Arabes.</b> Les 28 lettres, leurs noms et sons."],
-[4,7,"<b>Lecon: Lettres Jointes.</b> La forme change selon la position."],
-[8,12,"<b>Lecon: Fatha, Kasra, Damma.</b> Ba, Bi, Bu."],
-[13,16,"<b>Lecon: Tanwin.</b> an, in, un."],
+[21,25,"<b>课程:Madd 和 Leen。</b>"],
+[26,29,"<b>课程:Lam。</b>"],
+[30,99,"<b>课程:阅读单词和经文。</b>"]],
+fr:[[1,3,"<b>Lecon: Lettres Arabes.</b> Les 28 lettres."],
+[4,7,"<b>Lecon: Lettres Jointes.</b>"],
+[8,12,"<b>Lecon: Fatha, Kasra, Damma.</b>"],
+[13,16,"<b>Lecon: Tanwin.</b>"],
 [17,20,"<b>Lecon: Sukun et Shadda.</b>"],
-[21,25,"<b>Lecon: Madd et Leen.</b> Allonger 2 temps."],
-[26,29,"<b>Lecon: Lam.</b> Al-Qamar se lit, Ash-Shams non."],
-[30,99,"<b>Lecon: Lire les Mots et Versets.</b> Lentement avec Tajweed."]]};
+[21,25,"<b>Lecon: Madd et Leen.</b>"],
+[26,29,"<b>Lecon: Lam.</b>"],
+[30,99,"<b>Lecon: Lire les Mots et Versets.</b>"]]};
+var tajExplain={
+sw:[[1,4,"<b>Jalada na Utangulizi.</b> Kitabu ni Hidayatul Mustafid fi Ahkamit-Tajweed, cha Sheikh Muhammad al-Mahmud, Abu Rimah."],
+[5,7,"<b>Muqaddima.</b> Mwandishi anaeleza sababu ya kuandika: vitabu vya Tajweed vilikuwa vigumu kwa watoto, akaandika risala fupi kwa njia ya swali na jawabu, kwa qiraat ya Hafs. Tajweed ni kumpa kila herufi haki yake. Dalili: 'Wa rattilil-Qur'ana tartila' (Al-Muzzammil 4)."],
+[8,10,"<b>Isti'adha na Basmala.</b> Nyuso 4 za kuanza surah, na nyuso 4 kati ya surah mbili, tatu zinajuzu, moja haifai."],
+[11,16,"<b>Nun Sakinah na Tanwin.</b> Hukumu 4: Izhar mbele ya herufi 6 za koo, Idgham herufi يرملون, Iqlab mbele ya Ba, Ikhfa herufi 15 na Ghunna."],
+[17,19,"<b>Mim Sakinah.</b> Idgham, Ikhfa Shafawi, Izhar. Mim na Nun yenye Shadda Ghunna ni lazima."],
+[20,22,"<b>Lam.</b> Qamariyya inasomwa Al-Qamar, Shamsiyya haionekani Ash-Shams."],
+[23,25,"<b>Idgham.</b> Mutamathilayn, Mutaqaribayn, Mutajanisayn."],
+[26,33,"<b>Madd.</b> Tabii haraka 2, Muttasil 5, Munfasil, Arid 2, 4, 6, Badal, Iwad, Lazim 6, Leen, Silah, Farq, Tamkin."],
+[34,37,"<b>Ra, Istila na Qalqala.</b> Ra tafkhim na tarqiq, herufi za Istila خص ضغط قظ, Qalqala قطب جد."],
+[38,41,"<b>Makharij al-Huruf.</b> Sehemu 17: Al-Jawf, Al-Halq, Al-Lisan, Ash-Shafatan, Al-Khayshum."],
+[42,44,"<b>Sifaat al-Huruf.</b> Sifa 17, zenye kinyume na zisizo na kinyume."],
+[45,46,"<b>Waqf na Sakt.</b> Tamm, Kafi, Hasan, Qabih. Sakt za Hafs sehemu 4."],
+[47,99,"<b>Takbir, Khatima na Faharisi.</b> Takbir kuanzia Ad-Duha mpaka An-Nas, dua ya khatm, na orodha ya sura za kitabu."]],
+en:[[1,4,"<b>Cover and Introduction.</b> Hidayatul Mustafid by Sheikh Muhammad al-Mahmud, Abu Rimah."],
+[5,7,"<b>Preface.</b> Tajweed books were hard for children, so he wrote a short question-and-answer treatise for Hafs. Tajweed is giving every letter its right."],
+[8,10,"<b>Isti'adha and Basmala.</b> Four ways to begin a surah."],
+[11,16,"<b>Nun Sakinah and Tanwin.</b> Izhar, Idgham, Iqlab, Ikhfa."],
+[17,19,"<b>Mim Sakinah.</b> Idgham, Ikhfa Shafawi, Izhar."],
+[20,22,"<b>Lam.</b> Al-Qamar is read, Ash-Shams is silent."],
+[23,25,"<b>Idgham.</b> Three types."],
+[26,33,"<b>Madd.</b> Tabii 2 counts, Muttasil 5, Lazim 6, and others."],
+[34,37,"<b>Ra, Istila and Qalqala.</b>"],
+[38,41,"<b>Makharij.</b> 17 articulation points in 5 areas."],
+[42,44,"<b>Sifaat.</b> 17 characteristics of letters."],
+[45,46,"<b>Waqf and Sakt.</b> Stopping rules, 4 sakts of Hafs."],
+[47,99,"<b>Takbir, Khatima and Index.</b>"]],
+ar:[[1,4,"<b>الغلاف والمقدمة.</b> هداية المستفيد للشيخ محمد المحمود أبي ريمة."],
+[5,7,"<b>المقدمة.</b> التجويد إعطاء كل حرف حقه ومستحقه."],
+[8,10,"<b>الاستعاذة والبسملة.</b> أربعة أوجه."],
+[11,16,"<b>النون الساكنة والتنوين.</b> الإظهار والإدغام والإقلاب والإخفاء."],
+[17,19,"<b>الميم الساكنة.</b>"],
+[20,22,"<b>اللام.</b> القمرية والشمسية."],
+[23,25,"<b>الإدغام.</b>"],
+[26,33,"<b>المد.</b>"],
+[34,37,"<b>الراء والاستعلاء والقلقلة.</b>"],
+[38,41,"<b>مخارج الحروف.</b> سبعة عشر مخرجا."],
+[42,44,"<b>صفات الحروف.</b>"],
+[45,46,"<b>الوقف والسكت.</b>"],
+[47,99,"<b>التكبير والخاتمة والفهرس.</b>"]],
+zh:[[1,4,"<b>封面和引言。</b>Hidayatul Mustafid。"],
+[5,7,"<b>前言。</b>塔吉维德是给每个字母应有的权利。"],
+[8,10,"<b>求护和太斯米。</b>四种读法。"],
+[11,16,"<b>Nun Sakinah 和 Tanwin。</b>四种规则。"],
+[17,19,"<b>Mim Sakinah。</b>"],
+[20,22,"<b>Lam。</b>"],
+[23,25,"<b>Idgham。</b>"],
+[26,33,"<b>Madd。</b>延长规则。"],
+[34,37,"<b>Ra、Istila 和 Qalqala。</b>"],
+[38,41,"<b>发音部位。</b>17个部位。"],
+[42,44,"<b>字母属性。</b>"],
+[45,46,"<b>停顿规则。</b>"],
+[47,99,"<b>Takbir、结尾和目录。</b>"]],
+fr:[[1,4,"<b>Couverture et Introduction.</b> Hidayatul Mustafid."],
+[5,7,"<b>Preface.</b> Le Tajweed donne a chaque lettre son droit."],
+[8,10,"<b>Isti'adha et Basmala.</b> Quatre facons."],
+[11,16,"<b>Nun Sakinah et Tanwin.</b> Izhar, Idgham, Iqlab, Ikhfa."],
+[17,19,"<b>Mim Sakinah.</b>"],
+[20,22,"<b>Lam.</b>"],
+[23,25,"<b>Idgham.</b>"],
+[26,33,"<b>Madd.</b>"],
+[34,37,"<b>Ra, Istila et Qalqala.</b>"],
+[38,41,"<b>Makharij.</b> 17 points d'articulation."],
+[42,44,"<b>Sifaat.</b>"],
+[45,46,"<b>Waqf et Sakt.</b>"],
+[47,99,"<b>Takbir, Khatima et Index.</b>"]]};
+var dhikriWords={
+sw:[["morning","asubuhi"],["evening","jioni"],["sleep","kulala usingizi"],["waking up","kuamka"],["mosque","msikiti"],["home","nyumba"],["toilet","choo"],["ablution","udhu"],["prayer","swala"],["food","chakula kula"],["travel","safari kusafiri"],["rain","mvua"],["wind","upepo"],["thunder","radi"],["sick","mgonjwa maradhi"],["dead","maiti kifo"],["funeral","mazishi janaza"],["debt","deni"],["anxiety","wasiwasi huzuni"],["enemy","adui"],["market","sokoni"],["dress","nguo kuvaa"],["sneeze","kupiga chafya"],["marriage","ndoa"],["child","mtoto"],["forgiveness","msamaha istighfar"],["gratitude","shukrani"],["knowledge","elimu"],["protection","hifadhi kinga"]],
+zh:[["morning","早上"],["evening","晚上"],["sleep","睡觉"],["waking up","醒来"],["mosque","清真寺"],["home","家"],["toilet","厕所"],["ablution","小净"],["prayer","礼拜"],["food","食物"],["travel","旅行"],["rain","雨"],["sick","生病"],["dead","死亡"],["debt","债务"],["anxiety","忧虑"],["market","市场"],["dress","衣服"],["marriage","婚姻"],["forgiveness","求饶"]],
+fr:[["morning","matin"],["evening","soir"],["sleep","sommeil dormir"],["waking up","reveil"],["mosque","mosquee"],["home","maison"],["toilet","toilettes"],["ablution","ablution"],["prayer","priere"],["food","nourriture manger"],["travel","voyage"],["rain","pluie"],["sick","malade"],["dead","mort"],["debt","dette"],["anxiety","anxiete tristesse"],["market","marche"],["dress","vetement"],["marriage","mariage"],["forgiveness","pardon"]]};
 var pages=["quran","record","qaida","tajweed","adhana","settings","dhikri"];
 var adhanFiles=["","adhan_makkah.mp3","adhan_madinah.mp3","adhan_mishary.mp3","adhan_kurdi.aac"];
-var ayahsData=[],recData=[],allQuran=[],surahMeta={},recognition=null,said="",showQ=true,prayerTimes={},currentPage=1,pausedByRecord=[],lastBest=null;
+var ayahsData=[],recData=[],allQuran=[],surahMeta={},recognition=null,said="",showQ=true,prayerTimes={},currentPage=1,pausedByRecord=[],lastBest=null,dhikriLang="";
 function el(id){return document.getElementById(id)} function cur(){return L[el("lang").value]}
 function setTheme(){document.body.classList.toggle("light",el("theme").value=="light");localStorage.setItem("mt_theme",el("theme").value)}
 function setColor(c){document.documentElement.style.setProperty("--accent",c);localStorage.setItem("mt_color",c)}
@@ -180,7 +253,7 @@ el("subtitle").innerText=t.sub;var h="";
 for(var i=0;i<t.tabs.length;i++)h+='<button class="'+(i==0?"active":"")+'" onclick="showPage(\''+pages[i]+'\',this)">'+t.tabs[i]+"</button>";
 el("tabs").innerHTML=h;
 el("mode").innerHTML='<option value="text">'+t.modes[0]+'</option><option value="audio">'+t.modes[1]+'</option><option value="read">'+t.modes[2]+"</option>";el("mode").value=m;
-var ids={tChoose:"choose",tContinue:"cont",tContRead:"contRead",tContListen:"contListen",saveListenBtn:"saveListen",tNote:"note",tRec:"rec",tRecNote:"recNote",tStart:"start",tStop:"stop",tComplete:"complete",tAdhana:"adhana",tLocation:"location",tSettings:"settings",tLang:"lang",tTheme:"theme",tColor:"color",tAlarm:"alarm",tChooseAdhan:"chooseAdhan",tSaveSettings:"saveSettings",tAlarmNote:"alarmNote",tQaidaTitle:"qaida",tDhikri:"dhikri",tNextPage:"next",tPrevPage:"prev",tSavePage:"save",tUnsave:"unsave",tNextSurah:"nextS",tPrevSurah:"prevS"};
+var ids={tChoose:"choose",tContinue:"cont",tContRead:"contRead",tContListen:"contListen",saveListenBtn:"saveListen",tNote:"note",tRec:"rec",tRecNote:"recNote",tStart:"start",tStop:"stop",tComplete:"complete",tAdhana:"adhana",tLocation:"location",tSettings:"settings",tLang:"lang",tTheme:"theme",tColor:"color",tAlarm:"alarm",tChooseAdhan:"chooseAdhan",saveSettingsBtn:"saveSettings",tAlarmNote:"alarmNote",tQaidaTitle:"qaida",tDhikri:"dhikri",tNextPage:"next",tPrevPage:"prev",tSavePage:"save",tUnsave:"unsave",tNextSurah:"nextS",tPrevSurah:"prevS"};
 Object.keys(ids).forEach(function(k){el(k).innerText=t[ids[k]]});
 el("viewBtn").innerText=showQ?t.hide:t.view;
 document.querySelector(".dlQ").innerText=t.dl+" - Qaidatu Nuraniyya";
@@ -191,7 +264,9 @@ var chosen=localStorage.getItem("mt_adhan")||"";
 document.querySelectorAll(".adhanSelect").forEach(function(s){
 s.innerHTML=adhanFiles.map(function(f,i){return '<option value="'+f+'">'+t.adhanNames[i]+"</option>"}).join("");s.value=chosen});
 document.dir=el("lang").value=="ar"?"rtl":"ltr";
-if(pdfs.qaida)drawPdf("qaida");showSaved()}
+if(pdfs.qaida)drawPdf("qaida");if(pdfs.taj)drawPdf("taj");
+dhikriLoaded=false;if(!el("page-dhikri").classList.contains("hidden"))loadDhikri();
+updateSaveBtn();showSaved()}
 function pauseAll(store){store.length=0;["player","adhanAudio"].forEach(function(id){var a=el(id);if(a&&!a.paused){store.push(id);a.pause()}})}
 function resumeAll(store){store.forEach(function(id){el(id).play().catch(function(){})});store.length=0}
 function showPage(id,btn){var b=document.querySelectorAll(".tabs button");for(var i=0;i<b.length;i++)b[i].classList.remove("active");btn.classList.add("active");
@@ -214,12 +289,12 @@ pdfjsLib.getDocument(file).promise.then(function(doc){pdfs[key].doc=doc;drawPdf(
 function drawPdf(key){var p=pdfs[key];if(!p||!p.doc)return;p.page=Math.max(1,Math.min(p.page,p.doc.numPages));
 localStorage.setItem("mt_pdf_"+key,p.page);el(key+"PageNo").innerText=p.page+" / "+p.doc.numPages;
 p.doc.getPage(p.page).then(function(page){
-var base=page.getViewport({scale:1});var w=el(key+"Canvas").parentElement.clientWidth-8;
-var vp=page.getViewport({scale:(w/base.width)*2});var c=el(key+"Canvas");
+var base=page.getViewport({scale:1});var w=el(key+"Canvas").parentElement.clientWidth;
+var vp=page.getViewport({scale:(w/base.width)*2.5});var c=el(key+"Canvas");
 c.width=vp.width;c.height=vp.height;page.render({canvasContext:c.getContext("2d"),viewport:vp})});
-if(key=="qaida"){var list=qaidaExplain[el("lang").value]||qaidaExplain.sw;
+var list=(key=="qaida"?qaidaExplain:tajExplain)[el("lang").value]||qaidaExplain.sw;
 var ex=list.filter(function(x){return p.page>=x[0]&&p.page<=x[1]})[0];
-el("qaidaExplain").innerHTML=ex?ex[2]:""}}
+el(key=="qaida"?"qaidaExplain":"tajExplain").innerHTML="<b>"+cur().tarjama+"</b><br>"+(ex?ex[2]:"")}
 function pdfTurn(key,d){if(pdfs[key]){pdfs[key].page+=d;drawPdf(key)}}
 function mediaSession(title){if(!("mediaSession" in navigator))return;
 navigator.mediaSession.metadata=new MediaMetadata({title:title,artist:"Mishary Alafasy - Muinu Tilawah",artwork:[{src:"icon.png",sizes:"512x512",type:"image/png"}]});
@@ -248,9 +323,13 @@ function loadSurah(auto){el("ayahs").innerHTML="...";
 fetch("https://api.alquran.cloud/v1/surah/"+el("surah").value+"/ar.alafasy").then(function(r){return r.json()}).then(function(d){
 ayahsData=d.data.ayahs;currentPage=ayahsData[0].page;applyMode(auto)})}
 function applyMode(auto){var mode=el("mode").value;
+el("player").pause();el("player").removeAttribute("src");el("player").load();
+el("ayahs").innerHTML="";
 el("pageControls").classList.toggle("hidden",mode!=="read");
+el("audioControls").classList.toggle("hidden",mode==="read");
 el("saveListenBtn").classList.toggle("hidden",mode!=="audio");
-if(mode=="audio"){el("ayahs").innerHTML="<div class=center style='font-size:40px'>🎧</div>";if(auto)playFull();return}
+el("ayahs").classList.toggle("hidden",mode==="audio");
+if(mode=="audio"){if(auto)playFull();return}
 if(mode=="read"){loadPage(currentPage);return}
 var meta=surahMeta[el("surah").value]||{},h=mushafHead(meta,ayahsData[0])+'<div class="rtl">';
 ayahsData.forEach(function(a,i){h+='<span class="ayah" id="ay'+i+'" onclick="playAyah('+i+')">'+stripBismillah(a,meta)+' <span class="num">'+a.numberInSurah+"</span> </span>"});
@@ -266,12 +345,11 @@ h+='<span class="ayah">'+stripBismillah(a,meta)+' <span class="num">'+a.numberIn
 el("ayahs").innerHTML=h+"</div>"+mushafFoot(ayahs[0]);showSaved()})}
 function showSaved(){var s=localStorage.getItem("mt_saved_page");
 el("savedInfo").innerText=s?cur().saved+": "+s:""}
-function turnPage(d){el("mode").value="read";applyMode(false);loadPage(currentPage+d)}
+function turnPage(d){loadPage(currentPage+d)}
 function savePage(){localStorage.setItem("mt_saved_page",currentPage);showSaved()}
 function unsavePage(){localStorage.removeItem("mt_saved_page");showSaved()}
 function saveListening(){localStorage.setItem("mt_listen",JSON.stringify(
-{surah:el("surah").value,time:el("player").currentTime||0}));
-alert(cur().savedOk)}
+{surah:el("surah").value,time:el("player").currentTime||0}));alert(cur().savedOk)}
 function showContinue(){el("continueBox").classList.toggle("hidden")}
 function continueAs(kind){el("continueBox").classList.add("hidden");
 if(kind=="read"){var saved=localStorage.getItem("mt_saved_page");
@@ -279,11 +357,9 @@ el("mode").value="read";applyMode(false);
 loadPage(saved?Number(saved):currentPage);return}
 var s=JSON.parse(localStorage.getItem("mt_listen")||"null");
 el("mode").value="audio";applyMode(false);
-if(s){el("surah").value=s.surah;
-fetch("https://api.alquran.cloud/v1/surah/"+s.surah+"/ar.alafasy").then(function(r){return r.json()}).then(function(d){
-ayahsData=d.data.ayahs;playFull();
+if(s){el("surah").value=s.surah;playFull();
 el("player").addEventListener("loadedmetadata",function once(){
-el("player").currentTime=s.time||0;el("player").removeEventListener("loadedmetadata",once)})})}
+el("player").currentTime=s.time||0;el("player").removeEventListener("loadedmetadata",once)})}
 else playFull()}
 var touchX=null;
 document.addEventListener("touchstart",function(e){touchX=e.touches[0].clientX},{passive:true});
@@ -353,43 +429,58 @@ function toggleMistakes(){el("mistakeList").classList.toggle("hidden")}
 function playCorrection(){if(!lastBest||!lastBest.audio)return;
 var a=el("correctionAudio");a.classList.remove("hidden");a.src=lastBest.audio;a.play()}
 var dhikriLoaded=false;
-function loadDhikri(){if(dhikriLoaded)return;dhikriLoaded=true;
+function dhikriApiLang(){var l=el("lang").value;return l=="fr"?"fr":l=="ar"?"ar":"en"}
+function localWords(enTitle){var list=dhikriWords[el("lang").value]||[];var out=[];
+list.forEach(function(p){if(enTitle.toLowerCase().indexOf(p[0])>=0)out.push(p[1])});
+return out.join(" ")}
+function loadDhikri(){if(dhikriLoaded&&dhikriLang==el("lang").value)return;
+dhikriLoaded=true;dhikriLang=el("lang").value;var api=dhikriApiLang();
 Promise.all([
 fetch("https://www.hisnmuslim.com/api/ar/husn_ar.json").then(function(r){return r.json()}),
+fetch("https://www.hisnmuslim.com/api/"+api+"/husn_"+api+".json").then(function(r){return r.json()}).catch(function(){return{}}),
 fetch("https://www.hisnmuslim.com/api/en/husn_en.json").then(function(r){return r.json()}).catch(function(){return{}})
 ]).then(function(res){
 var cats=res[0]["العربية"]||res[0];if(!Array.isArray(cats))cats=Object.values(cats);
-var enCats=res[1]["English"]||res[1];if(!Array.isArray(enCats))enCats=Object.values(enCats||{});
+var trCats=Object.values(res[1])[0]||res[1];if(!Array.isArray(trCats))trCats=Object.values(trCats||{});
+var enCats=res[2]["English"]||res[2];if(!Array.isArray(enCats))enCats=Object.values(enCats||{});
 var h="";
-cats.forEach(function(c,i){var title=c.TITLE||c.title||c.name||("Mlango "+(c.ID||i+1));
+cats.forEach(function(c,i){var title=c.TITLE||c.title||("Mlango "+(c.ID||i+1));
+var tr=trCats[i]?(trCats[i].TITLE||trCats[i].title||""):"";
 var en=enCats[i]?(enCats[i].TITLE||enCats[i].title||""):"";
-h+='<details class="lesson" data-search="'+title+" "+en+'" data-id="'+(c.ID||c.id||i+1)+'" data-en="'+en+'"><summary>'+(i+1)+". "+title+(en?'<br><small>'+en+"</small>":"")+'</summary><div id="dh'+i+'">...</div></details>'});
+var local=localWords(en);
+h+='<details class="lesson" data-search="'+(title+" "+tr+" "+en+" "+local).toLowerCase()+'" data-id="'+(c.ID||c.id||i+1)+'" data-title="'+(local||tr||en)+'"><summary>'+(i+1)+". "+title+(tr?'<br><small>'+tr+"</small>":"")+(local?'<br><small>'+local+"</small>":"")+'</summary><div id="dh'+i+'">...</div></details>'});
 el("dhikriList").innerHTML=h;
 document.querySelectorAll("#dhikriList details").forEach(function(det,i){det.addEventListener("toggle",function(){
 if(!det.open||det.dataset.done)return;det.dataset.done=1;
 Promise.all([
 fetch("https://www.hisnmuslim.com/api/ar/"+det.dataset.id+".json").then(function(r){return r.json()}),
-fetch("https://www.hisnmuslim.com/api/en/"+det.dataset.id+".json").then(function(r){return r.json()}).catch(function(){return{}})
+fetch("https://www.hisnmuslim.com/api/"+api+"/"+det.dataset.id+".json").then(function(r){return r.json()}).catch(function(){return{}})
 ]).then(function(dd){
-var items=[],enItems=[];
+var items=[],trItems=[];
 Object.values(dd[0]).forEach(function(v){if(Array.isArray(v))items=items.concat(v)});
-Object.values(dd[1]).forEach(function(v){if(Array.isArray(v))enItems=enItems.concat(v)});
-var hh='<div class="explain"><b>'+cur().dhikriAbout+'</b> '+det.dataset.en+"</div>";
-items.forEach(function(x,j){var en=enItems[j]||{};
-hh+='<div class="ar">'+(x.ARABIC_TEXT||x.text||"")+"</div><p>"+(en.TRANSLATED_TEXT||x.TRANSLATED_TEXT||"")+"</p><p><b>"+(x.REPEAT?("x "+x.REPEAT+" "):"")+(en.REFERENCE||x.REFERENCE||"")+"</b></p>"});
+Object.values(dd[1]).forEach(function(v){if(Array.isArray(v))trItems=trItems.concat(v)});
+var hh='<div class="explain"><b>'+cur().dhikriAbout+'</b> '+det.dataset.title+"</div>";
+items.forEach(function(x,j){var tr=trItems[j]||{};
+hh+='<div class="ar">'+(x.ARABIC_TEXT||x.text||"")+"</div><p>"+(tr.TRANSLATED_TEXT||x.TRANSLATED_TEXT||"")+"</p><p><b>"+(x.REPEAT?("x "+x.REPEAT+" "):"")+(tr.REFERENCE||x.REFERENCE||"")+"</b></p>"});
 el("dh"+i).innerHTML=hh})})})})
 .catch(function(){dhikriLoaded=false;el("dhikriList").innerText="Hisnul Muslim haikupakia. Angalia internet."})}
 function filterDhikri(){var q=el("dhikriSearch").value.toLowerCase();
 document.querySelectorAll("#dhikriList details").forEach(function(d){
-d.style.display=d.dataset.search.toLowerCase().indexOf(q)>=0?"":"none"})}
-function chooseAdhan(v){if(!v)return;localStorage.setItem("mt_adhan",v);
-document.querySelectorAll(".adhanSelect").forEach(function(s){s.value=v});
+d.style.display=d.dataset.search.indexOf(q)>=0?"":"none"})}
+function updateSaveBtn(){var v=el("settingsAdhan")?el("settingsAdhan").value:"";
+el("saveSettingsBtn").disabled=!v;
+el("adhanAlarm").disabled=!v;
+if(!v)el("adhanAlarm").checked=false}
+function chooseAdhan(v){document.querySelectorAll(".adhanSelect").forEach(function(s){s.value=v});
+updateSaveBtn();if(!v){localStorage.removeItem("mt_adhan");return}
+localStorage.setItem("mt_adhan",v);
 el("adhanAudio").src=v;el("adhanAudio").play().catch(function(){})}
-function toggleAlarm(box){if(box.checked&&!localStorage.getItem("mt_adhan")){
+function toggleAlarm(box){if(box.checked&&!el("settingsAdhan").value){
 box.checked=false;alert(cur().mustChoose);el("settingsAdhan").focus();return}
 localStorage.setItem("mt_alarm",box.checked)}
-function saveSettings(){if(el("adhanAlarm").checked&&!localStorage.getItem("mt_adhan")){
+function saveSettings(){if(!el("settingsAdhan").value){
 alert(cur().mustChoose);el("settingsAdhan").focus();return}
+localStorage.setItem("mt_adhan",el("settingsAdhan").value);
 localStorage.setItem("mt_alarm",el("adhanAlarm").checked);
 alert(cur().savedOk)}
 function showPrayer(t){prayerTimes=t;el("prayer").innerHTML="Fajr "+t.Fajr+"<br>Dhuhr "+t.Dhuhr+"<br>Asr "+t.Asr+"<br>Maghrib "+t.Maghrib+"<br>Isha "+t.Isha}
