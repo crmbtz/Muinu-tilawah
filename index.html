@@ -2,66 +2,88 @@
 <html lang="sw">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Adhana na Qaidatu Nuraniyya</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Muinu Tilawah</title>
 <style>
-body{font-family:Arial,sans-serif;padding:16px;max-width:700px;margin:auto}
-select,button{width:100%;padding:14px;margin:8px 0;font-size:17px;border-radius:10px}
-button{background:#0a6b3a;color:#fff;border:none}
-#stopBtn{background:#b00020}
-iframe{width:100%;height:600px;border:1px solid #ccc;border-radius:10px}
+body{font-family:sans-serif;background:#0b3d2e;color:#fff;margin:0;padding:16px}
+h1{text-align:center}
+.card{background:#fff;color:#111;border-radius:16px;padding:16px;margin:16px 0}
+button{background:#0b7a55;color:#fff;border:0;border-radius:10px;padding:12px;width:100%;margin:6px 0;font-size:16px}
+select{width:100%;padding:12px;font-size:16px;border-radius:10px}
+.ayah{font-size:24px;line-height:2;text-align:right;direction:rtl}
+small{color:#555}
 </style>
 </head>
 <body>
+<h1>🕌 Muinu Tilawah</h1>
 
-<h2>⚙️ Setting ya Adhana</h2>
-<p>Chagua Adhana unayoipenda. Itatumika kwa swala zote 5: Alfajiri, Adhuhuri, Alasiri, Magharibi na Isha.</p>
+<div class="card">
+<h2>🕋 Muda wa Swala - Dar es Salaam</h2>
+<div id="swala">Inapakia...</div>
+</div>
 
-<select id="adhanSelect" onchange="hifadhiAdhana()">
-  <option value="adhan_makkah.mp3">Makkah - Ali Ahmed Mullah</option>
-  <option value="adhan_madinah.mp3">Madinah - Masjid an-Nabawi</option>
-  <option value="adhan_mishary.mp3">Mishary Alafasy</option>
-  <option value="adhan_kurdi.aac">Kurdi - Daeng Syawal</option>
-</select>
+<div class="card">
+<h2>📖 Qur'an Tukufu</h2>
+<select id="surah"></select>
+<button onclick="funguaSurah()">Fungua Sura</button>
+<audio id="qAudio" controls style="width:100%"></audio>
+<div id="ayahs"></div>
+</div>
 
-<button onclick="chezaAdhana()">▶️ Sikiliza Adhana</button>
-<button id="stopBtn" onclick="simamishaAdhana()">⏹️ Simamisha</button>
+<div class="card">
+<h2>🔊 Adhan</h2>
+<p>Adhan ya Makkah</p><audio controls style="width:100%" src="adhan_makkah.mp3"></audio>
+<p>Adhan ya Madinah</p><audio controls style="width:100%" src="adhan_madinah.mp3"></audio>
+<p>Adhan - Mishary</p><audio controls style="width:100%" src="adhan_mishary.mp3"></audio>
+<p>Adhan - Kurdi</p><audio controls style="width:100%" src="adhan_kurdi.aac"></audio>
+</div>
 
-<audio id="adhanAudio" preload="none"></audio>
+<div class="card">
+<h2>📚 Qaidatu Nuraniyya</h2>
+<button onclick="location.href='qaidatu-nuraniyya.pdf'">Fungua Qaidatu Nuraniyya</button>
+</div>
 
-<h2>📖 Qaidatu Nuraniyya</h2>
-<iframe src="qaidatu-nuraniyya.pdf"></iframe>
-<p><a href="qaidatu-nuraniyya.pdf" target="_blank">Fungua PDF ukurasa mzima</a></p>
+<div class="card">
+<h2>🤲 Adhkar na Dua</h2>
+<p><b>Subhanallah wa bihamdihi</b><br><small>Subhanallahi wa bihamdihi, subhanallahil adhim</small></p>
+<p><b>Astaghfirullah</b><br><small>Astaghfirullahal adhim wa atubu ilayh</small></p>
+<p><b>Dua ya kuomba kheri</b><br><small>Rabbana atina fid-dunya hasanah, wa fil-akhirati hasanah, wa qina adhaban-nar</small></p>
+<p><b>La ilaha illallah</b><br><small>La ilaha illallahu wahdahu la sharika lah, lahul mulku wa lahul hamd, wa huwa ala kulli shay'in qadir</small></p>
+</div>
+
+<p style="text-align:center">Muinu Tilawah</p>
 
 <script>
-function hifadhiAdhana(){
-  const file = document.getElementById("adhanSelect").value;
-  localStorage.setItem("adhanaIliyochaguliwa", file);
-}
+fetch('https://api.aladhan.com/v1/timingsByCity?city=Dar%20es%20Salaam&country=Tanzania&method=3')
+.then(r=>r.json()).then(d=>{
+let t=d.data.timings;
+swala.innerHTML=`Fajr: ${t.Fajr}<br>Dhuhr: ${t.Dhuhr}<br>Asr: ${t.Asr}<br>Maghrib: ${t.Maghrib}<br>Isha: ${t.Isha}`;
+}).catch(()=>swala.innerHTML='Imeshindwa kupakia muda wa swala');
 
-function pakiaAdhana(){
-  const iliyohifadhiwa = localStorage.getItem("adhanaIliyochaguliwa");
-  if(iliyohifadhiwa){
-    document.getElementById("adhanSelect").value = iliyohifadhiwa;
-  }
-}
+fetch('https://api.alquran.cloud/v1/surah')
+.then(r=>r.json()).then(d=>{
+d.data.forEach(s=>{
+let o=document.createElement('option');
+o.value=s.number;
+o.textContent=s.number+'. '+s.englishName+' - '+s.name;
+surah.appendChild(o);
+});
+});
 
-function chezaAdhana(){
-  const audio = document.getElementById("adhanAudio");
-  audio.src = document.getElementById("adhanSelect").value;
-  audio.play().catch(function(){
-    alert("Adhana haikupatikana. Hakikisha file imepakiwa GitHub.");
-  });
+function funguaSurah(){
+let n=surah.value;
+ayahs.innerHTML='Inapakia...';
+fetch('https://api.alquran.cloud/v1/surah/'+n)
+.then(r=>r.json()).then(d=>{
+ayahs.innerHTML=d.data.ayahs.map(a=>
+`<p class="ayah">${a.text} <small>(${a.numberInSurah})</small></p>`
+).join('');
+});
+fetch('https://api.alquran.cloud/v1/surah/'+n+'/ar.alafasy')
+.then(r=>r.json()).then(d=>{
+qAudio.src=d.data.ayahs[0].audio;
+});
 }
-
-function simamishaAdhana(){
-  const audio = document.getElementById("adhanAudio");
-  audio.pause();
-  audio.currentTime = 0;
-}
-
-pakiaAdhana();
 </script>
-
 </body>
 </html>
