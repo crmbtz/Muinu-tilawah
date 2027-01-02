@@ -1,4 +1,4 @@
-var CACHE="muinu-v23";
+var CACHE="muinu-v24";
 var FILES=["./","index.html","icon.png","qaidatu-nuraniyya.pdf",
 "hidayatul_mustafid.pdf","usul-thalatha.pdf",
 "adhan_makkah.mp3","adhan_madinah.mp3","adhan_mishary.mp3","adhan_kurdi.aac",
@@ -14,7 +14,14 @@ return c.add(f).catch(function(){})}))}))});
 self.addEventListener("activate",function(e){
 e.waitUntil(caches.keys().then(function(keys){
 return Promise.all(keys.map(function(k){return k!==CACHE?caches.delete(k):null}))
-}).then(function(){return self.clients.claim()}))});
+}).then(function(){return self.clients.claim()}).then(function(){
+caches.open(CACHE).then(function(cache){
+function next(n){if(n>114)return;
+var url="https://cdn.islamic.network/quran/audio-surah/128/ar.alafasy/"+n+".mp3";
+cache.match(url).then(function(hit){if(hit){next(n+1);return}
+fetch(url).then(function(res){return cache.put(url,res)})
+.then(function(){next(n+1)}).catch(function(){next(n+1)})})}
+next(1)})}))});
 self.addEventListener("fetch",function(e){
 if(e.request.method!=="GET")return;
 var url=e.request.url;
