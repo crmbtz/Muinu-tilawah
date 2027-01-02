@@ -457,11 +457,14 @@ function toggleView(){showQ=!showQ;el("viewBtn").innerText=showQ?cur().hide:cur(
 function clean(s){return cleanWord(s)
 .replace("اعوذ بالله من الشيطان الرجيم","").replace("بسم الله الرحمن الرحيم","").replace(/\s+/g," ").trim()}
 function similar(a,b){if(a==b)return true;
-if(Math.abs(a.length-b.length)>2)return false;
-var diff=0,i=0,j=0;
-while(i<a.length&&j<b.length){if(a[i]==b[j]){i++;j++}
-else{diff++;if(a.length>b.length)i++;else if(b.length>a.length)j++;else{i++;j++}}}
-return diff<=2}
+if(Math.min(a.length,b.length)<5)return false;
+var dp=[],i,j;
+for(i=0;i<=a.length;i++){dp[i]=[i]}
+for(j=0;j<=b.length;j++)dp[0][j]=j;
+for(i=1;i<=a.length;i++)for(j=1;j<=b.length;j++)
+dp[i][j]=Math.min(dp[i-1][j]+1,dp[i][j-1]+1,
+dp[i-1][j-1]+(a[i-1]==b[j-1]?0:1));
+return dp[a.length][b.length]<=1}
 function findSimilar(words,w,pos){for(var k=pos;k<Math.min(words.length,pos+6);k++)
 if(similar(words[k],w))return k;return -1}
 function align(expected,spoken){
@@ -522,7 +525,7 @@ if(now.length>=said.length||clean(now).split(/\s+/).length>=3)said=now;
 el("recStatus").innerText=said;
 var spoken=clean(said).split(/\s+/).filter(Boolean);
 var b=lockedBest||bestMatch(clean(said));
-if(b.score>=16)lockedBest=b;
+if(b.score>=40&&spoken.length>=6)lockedBest=b;
 if(b.score>=2){lastBest=b;renderFill(b,spoken);
 var meta=surahMeta[b.surah]||{};
 el("recStatus").innerText=(meta.name||"")+" "+b.surah+":"+b.ayah+" | "+said}};
