@@ -346,11 +346,13 @@ navigator.mediaSession.setActionHandler("previoustrack",function(){nextSurah(-1)
 function seekAudio(s){var p=el("player");if(p.duration)p.currentTime=Math.max(0,Math.min(p.duration,p.currentTime+s))}
 function nextSurah(d){var n=Number(el("surah").value)+d;if(n<1)n=114;if(n>114)n=1;
 el("surah").value=n;currentAyah=0;loadSurah(true)}
-function cleanWord(s){return s.replace(/\u0670/g,"ا")
+function cleanWord(s){return s.split(/\s+/).map(function(w){
+return w.replace(/\u0670/g,"ا")
 .replace(/[\u064B-\u065F\u0640\u06D6-\u06ED]/g,"")
 .replace(/[إأآٱ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه")
 .replace(/ؤ/g,"و").replace(/ئ/g,"ي").replace(/ء/g,"")
-.replace(/[،؛؟.!]/g,"")}
+.replace(/[،؛؟.!]/g,"")
+.replace(/(.)ا/g,"$1")}).join(" ")}
 function stripBismillah(a,meta){var t=a.text;
 if(!meta||meta.number==1||meta.number==9||a.numberInSurah!==1)return t;
 var words=t.split(/\s+/);
@@ -465,7 +467,9 @@ recData.forEach(function(a){h+='<span class="ayah">'+stripBismillah(a,meta)+' <s
 el("recMushaf").innerHTML=h+"</div>"+mushafFoot(recData[0])}
 function toggleView(){showQ=!showQ;el("viewBtn").innerText=showQ?cur().hide:cur().view;drawRec();saveState()}
 function clean(s){return cleanWord(s)
-.replace("اعوذ بالله من الشيطان الرجيم","").replace("بسم الله الرحمن الرحيم","").replace("بسم الله الرحمان الرحيم","").replace(/\s+/g," ").trim()}
+.replace("اعوذ بله من الشيطن الرجيم","").replace("اعوذ بالله من الشيطان الرجيم","")
+.replace("بسم الله الرحمن الرحيم","").replace("بسم الله الرحمان الرحيم","")
+.replace(/\s+/g," ").trim()}
 function similar(a,b){if(a==b)return true;
 if(a=="ال"+b||b=="ال"+a)return true;
 if(a.replace(/^ال/,"")==b.replace(/^ال/,""))return true;
@@ -718,7 +722,6 @@ el("adhanAlarm").checked=localStorage.getItem("mt_alarm")=="true";
 el("kahfAlarm").checked=localStorage.getItem("mt_kahf")=="true";
 setLang();loadList();useLocation();checkKahf();
 fetch("https://api.alquran.cloud/v1/quran/ar.alafasy").then(function(r){return r.json()}).then(function(d){allQuran=d.data.surahs}).catch(function(){});
-if(localStorage.getItem("mt_auto_dl")=="done")localStorage.removeItem("mt_auto_dl");
 if(navigator.onLine&&localStorage.getItem("mt_auto_dl")!=="done"){
 setTimeout(function(){downloadAllAudio()},3000)}
 </script></body></html>
