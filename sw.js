@@ -1,38 +1,93 @@
-var CACHE="muinu-v24";
-var FILES=["./","index.html","icon.png","qaidatu-nuraniyya.pdf",
-"hidayatul_mustafid.pdf","usul-thalatha.pdf",
-"adhan_makkah.mp3","adhan_madinah.mp3","adhan_mishary.mp3","adhan_kurdi.aac",
-"https://api.alquran.cloud/v1/surah",
-"https://api.alquran.cloud/v1/quran/ar.alafasy",
-"https://www.hisnmuslim.com/api/ar/husn_ar.json",
-"https://www.hisnmuslim.com/api/en/husn_en.json",
-"https://www.hisnmuslim.com/api/fr/husn_fr.json"];
-self.addEventListener("install",function(e){self.skipWaiting();
-e.waitUntil(caches.open(CACHE).then(function(c){
-return Promise.all(FILES.map(function(f){
-return c.add(f).catch(function(){})}))}))});
-self.addEventListener("activate",function(e){
-e.waitUntil(caches.keys().then(function(keys){
-return Promise.all(keys.map(function(k){return k!==CACHE?caches.delete(k):null}))
-}).then(function(){return self.clients.claim()}).then(function(){
-caches.open(CACHE).then(function(cache){
-function next(n){if(n>114)return;
-var url="https://cdn.islamic.network/quran/audio-surah/128/ar.alafasy/"+n+".mp3";
-cache.match(url).then(function(hit){if(hit){next(n+1);return}
-fetch(url).then(function(res){return cache.put(url,res)})
-.then(function(){next(n+1)}).catch(function(){next(n+1)})})}
-next(1)})}))});
-self.addEventListener("fetch",function(e){
-if(e.request.method!=="GET")return;
-var url=e.request.url;
-var cacheFirst=url.indexOf(".pdf")>0||url.indexOf(".mp3")>0||url.indexOf(".aac")>0||url.indexOf("api.alquran.cloud")>0||url.indexOf("hisnmuslim")>0;
-if(cacheFirst){e.respondWith(caches.match(e.request).then(function(hit){
-if(hit)return hit;
-return fetch(e.request).then(function(res){
-var copy=res.clone();
-caches.open(CACHE).then(function(c){c.put(e.request,copy)});
-return res})}))}
-else{e.respondWith(fetch(e.request).then(function(res){
-var copy=res.clone();
-caches.open(CACHE).then(function(c){c.put(e.request,copy)});
-return res}).catch(function(){return caches.match(e.request)}))}});
+var CACHE = "muinu-v24";
+var AUDIO_CACHE = "muinu-v23";
+var FILES = [
+  "./",
+  "index.html",
+  "icon.png",
+  "qaidatu-nuraniyya.pdf",
+  "hidayatul_mustafid.pdf",
+  "usul-thalatha.pdf",
+  "adhan_makkah.mp3",
+  "adhan_madinah.mp3",
+  "adhan_mishary.mp3",
+  "adhan_kurdi.aac"
+];
+
+self.addEventListener("install", function (e) {
+  self.skipWaiting();
+  e.waitUntil(
+    caches.open(CACHE).then(function (cache) {
+      return Promise.all(FILES.map(function (f) {
+        return cache.add(f).catch(function () {});
+      }));
+    })
+  );
+});
+
+self.addEventListener("activate", function (e) {
+  e.waitUntil(
+    caches.keys().then(function (keys) {
+      return Promise.all(keys.map(function (k) {
+        if (k !== CACHE && k !== AUDIO_CACHE) return caches.delete(k);
+      }));
+    }).then(function () { return self.clients.claim(); })
+  );
+});
+
+self.addEventListener("fetch", function (e) {
+  var url = e.request.url;
+
+  if (e.request.method !== "GET") return;
+
+  var isAudio = url.indexOf("cdn.islamic.network") >= 0 || /\.(mp3|aac)(\?|$)/.test(url);
+  var isApi = url.indexOf("api.alquran.cloud") >= 0 ||
+              url.indexOf("hisnmuslim.com") >= 0 ||
+              url.indexOf("api.aladhan.com") >= 0;
+
+  if (isAudio) {
+    e.respondWith(
+      caches.open(AUDIO_CACHE).then(function (cache) {
+        return cache.match(e.request).then(function (hit) {
+          if (hit) return hit;
+          return fetch(e.request).then(function (res) {
+            if (res && (res.ok || res.type === "opaque")) {
+              cache.put(e.request, res.clone()).catch(function () {});
+            }
+            return res;
+          });
+        });
+      })
+    );
+    return;
+  }
+
+  if (isApi) {
+    e.respondWith(
+      fetch(e.request).then(function (res) {
+        var copy = res.clone();
+        caches.open(CACHE).then(function (cache) {
+          cache.put(e.request, copy).catch(function () {});
+        });
+        return res;
+      }).catch(function () {
+        return caches.match(e.request);
+      })
+    );
+    return;
+  }
+
+  e.respondWith(
+    caches.match(e.request).then(function (hit) {
+      var net = fetch(e.request).then(function (res) {
+        if (res && res.ok) {
+          var copy = res.clone();
+          caches.open(CACHE).then(function (cache) {
+            cache.put(e.request, copy).catch(function () {});
+          });
+        }
+        return res;
+      }).catch(function () { return hit; });
+      return hit || net;
+    })
+  );
+});
