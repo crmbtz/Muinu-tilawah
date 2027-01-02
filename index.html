@@ -338,7 +338,10 @@ navigator.mediaSession.setActionHandler("previoustrack",function(){nextSurah(-1)
 function seekAudio(s){var p=el("player");if(p.duration)p.currentTime=Math.max(0,Math.min(p.duration,p.currentTime+s))}
 function nextSurah(d){var n=Number(el("surah").value)+d;if(n<1)n=114;if(n>114)n=1;
 el("surah").value=n;currentAyah=0;loadSurah(true)}
-function cleanWord(s){return s.replace(/[\u064B-\u065F\u0670\u0640]/g,"").replace(/[إأآٱ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه")}
+function cleanWord(s){return s.replace(/\u0670/g,"ا")
+.replace(/[\u064B-\u065F\u0640\u06D6-\u06ED]/g,"")
+.replace(/[إأآٱ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه")
+.replace(/ؤ/g,"و").replace(/ئ/g,"ي").replace(/ء/g,"")}
 function stripBismillah(a,meta){var t=a.text;
 if(!meta||meta.number==1||meta.number==9||a.numberInSurah!==1)return t;
 var words=t.split(/\s+/);
@@ -461,6 +464,18 @@ else{diff++;if(a.length>b.length)i++;else if(b.length>a.length)j++;else{i++;j++}
 return diff<=2}
 function findSimilar(words,w,pos){for(var k=pos;k<Math.min(words.length,pos+6);k++)
 if(similar(words[k],w))return k;return -1}
+function align(expected,spoken){
+var n=expected.length,m=spoken.length,dp=[],i,j;
+for(i=0;i<=n;i++){dp[i]=[];for(j=0;j<=m;j++)dp[i][j]=0}
+for(i=1;i<=n;i++)for(j=1;j<=m;j++){
+var match=similar(expected[i-1],spoken[j-1])?1:0;
+dp[i][j]=Math.max(dp[i-1][j],dp[i][j-1],dp[i-1][j-1]+match)}
+var hits={},x=n,y=m;
+while(x>0&&y>0){
+if(similar(expected[x-1],spoken[y-1])&&dp[x][y]==dp[x-1][y-1]+1){
+hits[x-1]=true;x--;y--}
+else if(dp[x-1][y]>=dp[x][y-1])x--;else y--}
+return hits}
 function bestMatch(text){var words=text.split(/\s+/).filter(Boolean);
 var grams={};for(var n=2;n<=4;n++)for(var i=0;i+n<=words.length;i++)grams[words.slice(i,i+n).join(" ")]=n;
 var best={score:0,conf:0,surah:0,ayah:0,text:"",wrong:[],page:0,juz:0,audio:"",words:[],index:0};
@@ -477,11 +492,15 @@ function sequenceFrom(best){var s=allQuran.filter(function(x){return x.number==b
 if(!s)return[{ayah:best.ayah,text:best.text,words:best.words,audio:best.audio,page:best.page}];
 return s.ayahs.slice(best.index,best.index+6).map(function(a){
 return{ayah:a.numberInSurah,text:a.text,words:clean(a.text).split(/\s+/).filter(Boolean),audio:a.audio,page:a.page}})}
-function renderFill(best,spokenWords){var seq=sequenceFrom(best),pos=0,html="",lastAyah=best.ayah;
+function renderFill(best,spokenWords){var seq=sequenceFrom(best),html="",lastAyah=best.ayah;
+var flat=[];seq.forEach(function(a){a.words.forEach(function(w){
+flat.push({w:w,ayah:a.ayah})})});
+var hits=align(flat.map(function(x){return x.w}),spokenWords);
+var idx=0;
 seq.forEach(function(a){a.words.forEach(function(w){
-var found=findSimilar(spokenWords,w,pos);
-if(found>=0){html+='<span class="ayah rightWord">'+w+"</span> ";pos=found+1;lastAyah=a.ayah}
-else html+='<span class="blank">'+w+"</span> "});
+if(hits[idx]){html+='<span class="ayah rightWord">'+w+"</span> ";lastAyah=a.ayah}
+else html+='<span class="blank">'+w+"</span> ";
+idx++});
 html+='<span class="num">'+a.ayah+"</span> "});
 if(el("liveText")){el("liveText").innerHTML=html;
 var meta=surahMeta[best.surah]||{};
@@ -518,17 +537,15 @@ if(best.score<2){el("recResult").innerHTML="<div class=box><b>Sikukusikia vizuri
 var spoken=clean(said).split(/\s+/).filter(Boolean);
 var seq=sequenceFrom(best),flat=[];
 seq.forEach(function(a){a.words.forEach(function(w){flat.push({w:w,ayah:a.ayah})})});
-var pos=0,hits=[],firstHit=-1,lastHit=-1;
-flat.forEach(function(item,i){var found=findSimilar(spoken,item.w,pos);
-if(found>=0){hits.push(i);pos=found+1;lastHit=i;if(firstHit<0)firstHit=i}});
+var hitMap=align(flat.map(function(x){return x.w}),spoken);
+var hits=Object.keys(hitMap).map(Number).sort(function(a,b){return a-b});
+var firstHit=hits.length?hits[0]:-1,lastHit=hits.length?hits[hits.length-1]:-1;
 var total,hit,wrong,lastAyah,firstAyah;
-if(firstHit<0){total=best.words.length;
-hit=best.words.filter(function(w){return findSimilar(spoken,w,0)>=0}).length;
-wrong=best.words.filter(function(w){return findSimilar(spoken,w,0)<0});
+if(firstHit<0){total=best.words.length;hit=0;wrong=best.words;
 lastAyah=best.ayah;firstAyah=best.ayah}
 else{var range=flat.slice(firstHit,lastHit+1);
 total=range.length;hit=hits.length;
-wrong=range.filter(function(item,i){return hits.indexOf(firstHit+i)<0}).map(function(item){return item.w});
+wrong=range.filter(function(item,i){return !hitMap[firstHit+i]}).map(function(item){return item.w});
 firstAyah=flat[firstHit].ayah;lastAyah=flat[lastHit].ayah}
 var marks=total?Math.round(hit/total*100):0;var meta=surahMeta[best.surah]||{};
 el("recResult").innerHTML="<div class=box><b>Complete</b><br>Surah: <b>"+best.surah+" "+(meta.name||"")+"</b> Aya: <b>"+firstAyah+(lastAyah>firstAyah?" - "+lastAyah:"")+"</b> Ukurasa: <b>"+best.page+"</b><br>Maksi: <b>"+marks+"/100</b><br>Qiraat: Hafs an Asim"+
