@@ -1,4 +1,4 @@
-var CACHE="muinu-v19";
+var CACHE="muinu-v21";
 self.addEventListener("install",function(e){self.skipWaiting();
 e.waitUntil(caches.open(CACHE).then(function(c){return c.addAll([
 "./","index.html","icon.png","qaidatu-nuraniyya.pdf",
