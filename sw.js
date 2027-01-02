@@ -1,10 +1,16 @@
-var CACHE="muinu-v21";
-self.addEventListener("install",function(e){self.skipWaiting();
-e.waitUntil(caches.open(CACHE).then(function(c){return c.addAll([
-"./","index.html","icon.png","qaidatu-nuraniyya.pdf",
+var CACHE="muinu-v23";
+var FILES=["./","index.html","icon.png","qaidatu-nuraniyya.pdf",
 "hidayatul_mustafid.pdf","usul-thalatha.pdf",
-"adhan_makkah.mp3","adhan_madinah.mp3","adhan_mishary.mp3","adhan_kurdi.aac"
-]).catch(function(){})}))});
+"adhan_makkah.mp3","adhan_madinah.mp3","adhan_mishary.mp3","adhan_kurdi.aac",
+"https://api.alquran.cloud/v1/surah",
+"https://api.alquran.cloud/v1/quran/ar.alafasy",
+"https://www.hisnmuslim.com/api/ar/husn_ar.json",
+"https://www.hisnmuslim.com/api/en/husn_en.json",
+"https://www.hisnmuslim.com/api/fr/husn_fr.json"];
+self.addEventListener("install",function(e){self.skipWaiting();
+e.waitUntil(caches.open(CACHE).then(function(c){
+return Promise.all(FILES.map(function(f){
+return c.add(f).catch(function(){})}))}))});
 self.addEventListener("activate",function(e){
 e.waitUntil(caches.keys().then(function(keys){
 return Promise.all(keys.map(function(k){return k!==CACHE?caches.delete(k):null}))
