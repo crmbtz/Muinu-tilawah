@@ -56,7 +56,7 @@ details.lesson summary{font-weight:800;cursor:pointer}
 <div class="row"><button class="btn" onclick="nextSurah(-1)" id="tPrevSurah"></button>
 <button class="btn" onclick="nextSurah(1)" id="tNextSurah"></button></div>
 <button class="btn green" id="saveListenBtn" onclick="toggleSaveListening()"></button></div>
-<p class="note" id="tNote"></p></div>
+<p class="note" id="tNote"></p><p class="note" id="autoDlInfo"></p></div>
 <div id="ayahs" class="mushaf"></div>
 <div id="pageControls" class="hidden">
 <div class="row"><button class="btn blue" onclick="turnPage(1)" id="tNextPage"></button>
@@ -238,11 +238,10 @@ en:["<b>Title Page.</b> Al-Usul ath-Thalatha.","<b>Manuscripts Used.</b>","<b>Fo
 ar:["<b>صفحة العنوان.</b> الأصول الثلاثة."]};
 var dhikriWords={
 sw:[["morning","asubuhi"],["evening","jioni"],["sleep","kulala usingizi"],["waking up","kuamka"],["mosque","msikiti"],["home","nyumba"],["toilet","choo"],["ablution","udhu"],["prayer","swala"],["food","chakula kula"],["travel","safari kusafiri"],["rain","mvua"],["wind","upepo"],["thunder","radi"],["sick","mgonjwa maradhi"],["dead","maiti kifo"],["funeral","mazishi janaza"],["debt","deni"],["anxiety","wasiwasi huzuni"],["enemy","adui"],["market","sokoni"],["dress","nguo kuvaa"],["sneeze","kupiga chafya"],["marriage","ndoa"],["child","mtoto"],["forgiveness","msamaha istighfar"],["gratitude","shukrani"],["knowledge","elimu"],["protection","hifadhi kinga"],["supplication","dua"]]};
-/* MASHARTI: vichwa vya Kiswahili milango 132 */
 var dhikriTitlesSw=["Nyiradi za asubuhi na jioni","Nyiradi za kulala","Dua za kuamka kutoka usingizini","Dua ya kuingia chooni","Dua ya kutoka chooni","Dua ya kabla ya kutawadha","Dua baada ya kutawadha","Dua ya kutoka nyumbani","Dua ya kuingia nyumbani","Dua ya kwenda Msikitini","Dua ya kuingia Msikitini","Dua ya kutoka Msikitini","Dua za Adhana","Dua ya kuvaa nguo","Dua ya kuvaa nguo mpya","Dua unayomuombea aliyevaa nguo","Dua ya kuvua nguo","Dua za kufungulia Swala","Dua ya wakati wa kurukuu","Dua ya kuinuka kutoka kwenye rukuu","Dua ya wakati wa kusujudu","Dua za kikao kati ya sijda mbili","Dua za sijda ya kisomo","Dua ya Tashahud","Kumsalia Mtume baada ya Tashahud","Dua baada ya Tashahud","Nyiradi baada ya kutoa Salam","Dua ya Swalatul Istikhara","Dua mtu anapojigeuza usingizini usiku","Dua ya kupata mfadhaiko","Anayoyafanya mwenye kuota njema","Dua ya Qunut ya Witri","Dua baada ya Salaam katika Swala ya Witri","Dua ukiwa na majonzi na huzuni","Dua ya kupatwa na janga au balaa","Dua ya anayekutana na adui au mtawala","Dua ya mwenye kuogopa dhulma ya mtawala","Kuomba dua dhidi ya adui","Dua ya anayewaogopa watu","Dua ya aliyepatwa na shaka","Dua ya kulipa deni","Dua ya aliyeingiwa na wasiwasi","Dua ya kupatwa na wakati mgumu","Maneno asemayo aliyefanya dhambi","Dua ya kumfukuza shetani na wasiwasi","Dua anayoisoma mtu akitokewa na asilolipenda","Pongezi ya kupata mtoto na jawabu lake","Dua wanayokingwa nayo watoto","Dua ya kumtembelea mgonjwa","Fadhila za kumtembelea mgonjwa","Dua anayoomba mgonjwa aliyekata tamaa","Kumlakini a anayetokwa na roho","Dua ya aliyepatwa na msiba","Dua ya kumfunga macho maiti","Dua ya kumuombea maiti wakati wa janaza","Dua ya kumuombea maiti mtoto","Dua ya kumtaazi aliyefiliwa","Dua ya kumuingiza maiti ndani ya kaburi","Dua baada ya kumzika maiti","Dua ya kuzuru makaburi","Dua ya upepo mkali","Dua ya radi","Dua ya kuomba mvua","Dua ya mvua inaponyesha","Dua baada ya mvua","Dua ya kutaka mvua iondoke","Dua ya kuona mwezi unapoandama","Dua ya wakati wa kufungua Swaumu","Dua ya kabla ya kula","Dua ya baada ya kula","Dua ya mgeni kwa aliyemkaribisha","Dua ya kumuombea aliyekupa chakula","Dua ya kumuombea aliyekufuturisha","Dua ya aliyealikwa chakula akawa amefunga","Anachosema anayetukanwa wakati hali","Dua ya unapoona matunda yanachipua","Dua ya kupiga chafya","Anachoambiwa kafiri anapopiga chafya","Dua ya kumuombea aliyeoa","Dua anayoomba Bwana harusi","Dua kabla ya kujimai","Dua ya mtu anapokasirika","Dua anayoomba mwenye kumuona mwenye balaa","Utajo unaosomwa katika kikao","Kafara ya kikao","Dua anayekuombea msamaha kwa aliyekufanyia","Dua ya kumuombea aliyekufanyia wema","Dua ya kujilinda na Dajjal","Dua ya kumuombea anayekwambia nakupenda kwa ajili ya Allah","Dua ya kumwombea aliyekusaidia mali","Dua ya kumuombea aliyekusaidia","Dua unapolipa deni","Dua ya kuogopa kuingia katika shirk","Dua kwa aliyesema Mwenyezi Mungu akubariki","Dua ya kuchukia ndege mbaya","Dua ya kupanda mnyama au chombo","Dua ya safari","Dua ya kuingia mjini au kijijini","Dua ya kuingia sokoni","Dua wakati mnyama uliyepanda anapojikwaa","Dua ya anayesafiri kuwaombea wenyeji","Dua ya mkaazi kumuombea msafiri","Kumtaja Mwenyezi Mungu wakati wa kupanda na kushuka","Dua ya msafiri unapoingia usiku","Dua ya msafiri akishuka sehemu","Dua ya kurudi safari","Dua ya mtu inapomjia habari ya furaha","Fadhila za kumswalia Mtume","Fadhila za kueneza na kudhihirisha salamu","Namna ya kumrudishia salaam kafiri","Dua ukisikia mlio wa jogoo au punda","Dua wakati wa kusikia mlio wa mbwa usiku","Dua unayomuombea uliyemtukana","Anachosema Muislamu akimsifu Muislamu","Anachosema Muislamu akisifiwa","Talbiya kwa aliyehirimia Hijja au Umra","Kuleta Takbira atakapofika katika nguzo nyeusi","Dua inayosomwa baina ya nguzo ya Yamani na nguzo nyeusi","Dua ya kusomwa ukiwa umesimama Safa na Marwa","Dua ya siku ya Arafah","Utajo katika Mash-arul Haraam","Anaporusha kila kijiwe katika Jamarah","Anachosema wakati wa kustaajabu","Mtu anachofanya akipata habari ya furaha","Mtu anachosema na kufanya anapohisi maumivu","Anachosema anayeogopa kupatwa na jicho","Kinachosemwa wakati wa mfadhaiko","Anachosema wakati wa kuchinja","Mtu anachosema katika kurudisha shirk","Kuomba msamaha na kutubia","Fadhila za Tasbiih, Tahmid, Tahliil na Takbira","Vipi alikuwa Mtume akimsabihi","Katika mambo ya kheri na adabu"];
 var pages=["quran","record","qaida","tajweed","usul","adhana","settings","dhikri"];
 var adhanFiles=["","adhan_makkah.mp3","adhan_madinah.mp3","adhan_mishary.mp3","adhan_kurdi.aac"];
-var ayahsData=[],recData=[],allQuran=[],surahMeta={},recognition=null,said="",showQ=true,prayerTimes={},currentPage=1,pausedByAdhan=[],pausedByPage=[],lastBest=null,lockedBest=null,dhikriLang="",currentAyah=0,currentTab="quran",quranWasPlaying=false,wakeLock=null,interrupted=null,recording=false;
+var ayahsData=[],recData=[],allQuran=[],surahMeta={},recognition=null,said="",showQ=true,prayerTimes={},currentPage=1,pausedByAdhan=[],pausedByPage=[],lastBest=null,lockedBest=null,dhikriLang="",currentAyah=0,currentTab="quran",quranWasPlaying=false,wakeLock=null,interrupted=null,recording=false,downloading=false;
 function el(id){return document.getElementById(id)} function cur(){return L[el("lang").value]||L.sw}
 function setTheme(){document.body.classList.toggle("light",el("theme").value=="light");localStorage.setItem("mt_theme",el("theme").value)}
 function setColor(c){document.documentElement.style.setProperty("--accent",c);localStorage.setItem("mt_color",c)}
@@ -294,7 +293,8 @@ if(id=="usul")openPdf("usul","usul-thalatha.pdf");
 if(id=="dhikri")loadDhikri();
 saveState()}
 window.addEventListener("offline",function(){el("offlineMsg").classList.remove("hidden")});
-window.addEventListener("online",function(){el("offlineMsg").classList.add("hidden")});
+window.addEventListener("online",function(){el("offlineMsg").classList.add("hidden");
+if(localStorage.getItem("mt_auto_dl")!=="done")downloadAllAudio()});
 document.addEventListener("visibilitychange",function(){
 if(document.visibilityState=="visible"){requestWake();
 if(interrupted){el(interrupted).play().catch(function(){});interrupted=null}}});
@@ -564,7 +564,6 @@ stopVoiceRecord();
 var best=lockedBest||bestMatch(clean(said));lastBest=best;
 if(best.score<4){el("recResult").innerHTML="<div class=box><b>Sikukusikia vizuri. Soma tena taratibu.</b><br>Nilichosikia: "+said+"<br>Maqam: <b id=maqamResult>"+cur().maqamNone+"</b></div>";return}
 var spoken=clean(said).split(/\s+/).filter(Boolean);
-/* MASHARTI TATHMINI: hesabu ulichosoma tu */
 var seq=sequenceFrom(best),flat=[];
 seq.forEach(function(a){a.words.forEach(function(w){flat.push({w:w,ayah:a.ayah})})});
 var pos=0,hits=[],firstHit=-1,lastHit=-1;
@@ -644,17 +643,22 @@ box.innerHTML=hh})})})})
 function filterDhikri(){var q=el("dhikriSearch").value.toLowerCase();
 document.querySelectorAll("#dhikriList details").forEach(function(d){
 d.style.display=d.dataset.search.indexOf(q)>=0?"":"none"})}
-function downloadAllAudio(){var done=0;
-el("downloadBtn").disabled=true;
+function downloadAllAudio(){if(downloading)return;downloading=true;
+var done=0;el("downloadBtn").disabled=true;
+function progress(){var txt=Math.round(done/114*100)+"% ("+done+"/114)";
+el("downloadInfo").innerText=txt;
+if(el("autoDlInfo"))el("autoDlInfo").innerText="Auto download offline: "+txt}
 caches.open("muinu-v23").then(function(cache){
 function next(n){if(n>114){el("downloadInfo").innerText="100% - Tayari offline";
-el("downloadBtn").disabled=false;return}
+if(el("autoDlInfo"))el("autoDlInfo").innerText="100% - Tayari offline";
+localStorage.setItem("mt_auto_dl","done");
+el("downloadBtn").disabled=false;downloading=false;return}
 var url="https://cdn.islamic.network/quran/audio-surah/128/ar.alafasy/"+n+".mp3";
 cache.match(url).then(function(hit){
-if(hit){done++;el("downloadInfo").innerText=Math.round(done/114*100)+"% ("+done+"/114)";next(n+1);return}
+if(hit){done++;progress();next(n+1);return}
 fetch(url).then(function(res){return cache.put(url,res)}).then(function(){
-done++;el("downloadInfo").innerText=Math.round(done/114*100)+"% ("+done+"/114)";next(n+1)})
-.catch(function(){next(n+1)})})}
+done++;progress();next(n+1)})
+.catch(function(){downloading=false;el("downloadBtn").disabled=false})})}
 next(1)})}
 function updateSaveBtn(){var v=el("settingsAdhan")?el("settingsAdhan").value:"";
 el("saveSettingsBtn").disabled=!v;el("adhanAlarm").disabled=!v;
@@ -669,7 +673,6 @@ if(quranWasPlaying)el("player").pause();
 if(!el("correctionAudio").paused)el("correctionAudio").pause()});
 el("adhanAudio").addEventListener("ended",function(){
 if(quranWasPlaying){el("player").play().catch(function(){});quranWasPlaying=false}});
-/* MASHARTI: sauti moja kwa wakati mmoja */
 el("player").addEventListener("play",function(){requestWake();
 if(!el("adhanAudio").paused)el("adhanAudio").pause();
 if(!el("correctionAudio").paused)el("correctionAudio").pause()});
@@ -722,4 +725,7 @@ el("adhanAlarm").checked=localStorage.getItem("mt_alarm")=="true";
 el("kahfAlarm").checked=localStorage.getItem("mt_kahf")=="true";
 setLang();loadList();useLocation();checkKahf();
 fetch("https://api.alquran.cloud/v1/quran/ar.alafasy").then(function(r){return r.json()}).then(function(d){allQuran=d.data.surahs}).catch(function(){});
+/* AUTO DOWNLOAD: mara ya kwanza, na kuendelea ilipoishia */
+if(navigator.onLine&&localStorage.getItem("mt_auto_dl")!=="done"){
+setTimeout(function(){downloadAllAudio()},3000)}
 </script></body></html>
