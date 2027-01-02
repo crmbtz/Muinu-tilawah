@@ -269,7 +269,7 @@ zh:[["morning","早上"],["evening","晚上"],["sleep","睡觉"],["waking up","�
 fr:[["morning","matin"],["evening","soir"],["sleep","sommeil dormir"],["waking up","reveil"],["mosque","mosquee"],["home","maison"],["toilet","toilettes"],["ablution","ablution"],["prayer","priere"],["food","nourriture manger"],["travel","voyage"],["rain","pluie"],["sick","malade"],["dead","mort"],["debt","dette"],["anxiety","anxiete tristesse"],["market","marche"],["dress","vetement"],["marriage","mariage"],["forgiveness","pardon"]]};
 var pages=["quran","record","qaida","tajweed","usul","adhana","settings","dua","dhikri"];
 var adhanFiles=["","adhan_makkah.mp3","adhan_madinah.mp3","adhan_mishary.mp3","adhan_kurdi.aac"];
-var ayahsData=[],recData=[],allQuran=[],surahMeta={},recognition=null,said="",showQ=true,prayerTimes={},currentPage=1,pausedByAdhan=[],lastBest=null,dhikriLang="",currentAyah=0,quranWasPlaying=false,wakeLock=null,interrupted=null,recording=false;
+var ayahsData=[],recData=[],allQuran=[],surahMeta={},recognition=null,said="",showQ=true,prayerTimes={},currentPage=1,pausedByAdhan=[],pausedByPage=[],lastBest=null,lockedBest=null,dhikriLang="",currentAyah=0,quranWasPlaying=false,wakeLock=null,interrupted=null,recording=false;
 function el(id){return document.getElementById(id)} function cur(){return L[el("lang").value]}
 function setTheme(){document.body.classList.toggle("light",el("theme").value=="light");localStorage.setItem("mt_theme",el("theme").value)}
 function setColor(c){document.documentElement.style.setProperty("--accent",c);localStorage.setItem("mt_color",c)}
@@ -300,9 +300,15 @@ function showPage(id,btn){var b=document.querySelectorAll(".tabs button");
 for(var i=0;i<b.length;i++)b[i].classList.remove("active");btn.classList.add("active");
 for(var j=0;j<pages.length;j++)el("page-"+pages[j]).classList.toggle("hidden",pages[j]!==id);
 if(id=="record"){el("offlineMsg").classList.toggle("hidden",navigator.onLine);
-el("player").pause();el("adhanAudio").pause()}
+pausedByPage=[];
+["player","adhanAudio"].forEach(function(aid){
+if(!el(aid).paused){pausedByPage.push(aid);el(aid).pause()}})}
 else if(id=="adhana"){pausedByAdhan.length=0;
 if(!el("player").paused){pausedByAdhan.push("player");el("player").pause()}}
+else{if(pausedByPage.length){pausedByPage.forEach(function(aid){
+el(aid).play().catch(function(){})});pausedByPage=[]}
+if(pausedByAdhan.length&&el("adhanAudio").paused){
+el("player").play().catch(function(){});pausedByAdhan.length=0}}
 if(id=="qaida")openPdf("qaida","qaidatu-nuraniyya.pdf");
 if(id=="tajweed")openPdf("taj","hidayatul_mustafid.pdf");
 if(id=="usul")openPdf("usul","usul-thalatha.pdf");
@@ -457,6 +463,14 @@ el("recMushaf").innerHTML=h+"</div>"+mushafFoot(recData[0])}
 function toggleView(){showQ=!showQ;el("viewBtn").innerText=showQ?cur().hide:cur().view;drawRec()}
 function clean(s){return cleanWord(s)
 .replace("اعوذ بالله من الشيطان الرجيم","").replace("بسم الله الرحمن الرحيم","").replace(/\s+/g," ").trim()}
+function similar(a,b){if(a==b)return true;
+if(Math.abs(a.length-b.length)>2)return false;
+var diff=0,i=0,j=0;
+while(i<a.length&&j<b.length){if(a[i]==b[j]){i++;j++}
+else{diff++;if(a.length>b.length)i++;else if(b.length>a.length)j++;else{i++;j++}}}
+return diff<=2}
+function findSimilar(words,w,pos){for(var k=pos;k<Math.min(words.length,pos+6);k++)
+if(similar(words[k],w))return k;return -1}
 function bestMatch(text){var words=text.split(/\s+/).filter(Boolean);
 var grams={};for(var n=2;n<=4;n++)for(var i=0;i+n<=words.length;i++)grams[words.slice(i,i+n).join(" ")]=n;
 var best={score:0,conf:0,surah:0,ayah:0,text:"",wrong:[],page:0,juz:0,audio:"",words:[],index:0};
@@ -475,8 +489,8 @@ return s.ayahs.slice(best.index,best.index+6).map(function(a){
 return{ayah:a.numberInSurah,text:a.text,words:clean(a.text).split(/\s+/).filter(Boolean),audio:a.audio,page:a.page}})}
 function renderFill(best,spokenWords){var seq=sequenceFrom(best),pos=0,html="",lastAyah=best.ayah;
 seq.forEach(function(a){a.words.forEach(function(w){
-var found=spokenWords.indexOf(w,pos);
-if(found>=0&&found-pos<=3){html+='<span class="ayah rightWord">'+w+"</span> ";pos=found+1;lastAyah=a.ayah}
+var found=findSimilar(spokenWords,w,pos);
+if(found>=0){html+='<span class="ayah rightWord">'+w+"</span> ";pos=found+1;lastAyah=a.ayah}
 else html+='<span class="blank">'+w+"</span> "});
 html+='<span class="num">'+a.ayah+"</span> "});
 if(el("liveText")){el("liveText").innerHTML=html;
@@ -529,7 +543,7 @@ el("startBtn").className="btn "+(recording?"red":"green")}
 function toggleRec(){if(recording)stopRec();else startRec()}
 function startRec(){if(!navigator.onLine){el("offlineMsg").classList.remove("hidden");
 alert("Please connect to network");return}
-el("recResult").innerHTML="";el("recStatus").innerText="";said="";lastBest=null;
+el("recResult").innerHTML="";el("recStatus").innerText="";said="";lastBest=null;lockedBest=null;
 el("correctionAudio").classList.add("hidden");
 if(!showQ)drawRec();
 el("player").pause();el("adhanAudio").pause();
@@ -537,28 +551,33 @@ var R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R){alert("Tum
 recognition=new R();recognition.lang="ar-SA";recognition.continuous=true;recognition.interimResults=true;recognition.maxAlternatives=3;
 recognition.onresult=function(e){said="";for(var i=0;i<e.results.length;i++)said+=e.results[i][0].transcript+" ";
 var spoken=clean(said).split(/\s+/).filter(Boolean);
-var b=bestMatch(clean(said));
+var b=lockedBest||bestMatch(clean(said));
+if(b.score>=16)lockedBest=b;
 if(b.score>=4){lastBest=b;renderFill(b,spoken);
 var meta=surahMeta[b.surah]||{};
 el("recStatus").innerText=(meta.name||"")+" "+b.surah+":"+b.ayah}
 else el("recStatus").innerText=said};
-recognition.onerror=function(e){el("recStatus").innerText="Error: "+e.error};
+recognition.onerror=function(e){el("recStatus").innerText="Error: "+e.error;
+if(e.error=="audio-capture"||e.error=="not-allowed")stopPitch()};
 recognition.onend=function(){if(recording){try{recognition.start()}catch(e){}}};
 try{recognition.start()}catch(e){}
-recording=true;setRecBtn()}
-function stopRec(){recording=false;setRecBtn();if(recognition)recognition.stop()}
-function completeRec(){recording=false;setRecBtn();if(recognition)recognition.stop();
-var best=bestMatch(clean(said));lastBest=best;
+recording=true;setRecBtn();
+setTimeout(function(){if(recording)startPitch()},1500)}
+function stopRec(){recording=false;setRecBtn();stopPitch();if(recognition)recognition.stop()}
+function completeRec(){recording=false;setRecBtn();stopPitch();if(recognition)recognition.stop();
+var best=lockedBest||bestMatch(clean(said));lastBest=best;
 if(best.score<4){el("recResult").innerHTML="<div class=box><b>Sikukusikia vizuri. Soma tena taratibu.</b><br>Nilichosikia: "+said+"</div>";return}
 var spoken=clean(said).split(/\s+/).filter(Boolean);
 var seq=sequenceFrom(best),total=0,hit=0,pos=0,wrong=[],lastAyah=best.ayah;
 seq.forEach(function(a){a.words.forEach(function(w){total++;
-var found=spoken.indexOf(w,pos);
-if(found>=0&&found-pos<=3){hit++;pos=found+1;lastAyah=a.ayah}else wrong.push(w)})});
-if(pos<spoken.length*0.4){total=best.words.length;hit=best.words.filter(function(w){return spoken.indexOf(w)>=0}).length;wrong=best.wrong;lastAyah=best.ayah}
+var found=findSimilar(spoken,w,pos);
+if(found>=0){hit++;pos=found+1;lastAyah=a.ayah}else wrong.push(w)})});
+if(pos<spoken.length*0.4){total=best.words.length;
+hit=best.words.filter(function(w){return findSimilar(spoken,w,0)>=0}).length;
+wrong=best.words.filter(function(w){return findSimilar(spoken,w,0)<0});lastAyah=best.ayah}
 var marks=total?Math.round(hit/total*100):0;var meta=surahMeta[best.surah]||{};
-el("recResult").innerHTML="<div class=box><b>Complete</b><br>Surah: <b>"+best.surah+" "+(meta.name||"")+"</b> Aya: <b>"+best.ayah+(lastAyah>best.ayah?" - "+lastAyah:"")+"</b> Ukurasa: <b>"+best.page+"</b><br>Maksi: <b>"+marks+"/100</b><br>Qiraat: Hafs an Asim<br>Maqam: <b id=maqamResult>Haijapimwa</b>"+
-'<button class="btn blue" onclick="measureMaqam()">🎵 Pima Maqam - Soma Aya Tena Sekunde 6</button>'+
+el("recResult").innerHTML="<div class=box><b>Complete</b><br>Surah: <b>"+best.surah+" "+(meta.name||"")+"</b> Aya: <b>"+best.ayah+(lastAyah>best.ayah?" - "+lastAyah:"")+"</b> Ukurasa: <b>"+best.page+"</b><br>Maksi: <b>"+marks+"/100</b><br>Qiraat: Hafs an Asim<br>Maqam: <b id=maqamResult>"+detectMaqam()+"</b>"+
+'<button class="btn blue" onclick="measureMaqam()">🎵 Pima Maqam Tena - Soma Aya Sekunde 6</button>'+
 '<button class="btn red" onclick="toggleMistakes()">'+cur().mistakes+'</button>'+
 '<div id="mistakeList" class="hidden rtl"><span class="ayah wrongWord">'+(wrong.join(" ")||"Hakuna")+"</span></div>"+
 '<button class="btn green" onclick="playCorrection()">'+cur().correction+"</button></div>"}
@@ -566,13 +585,18 @@ function toggleMistakes(){el("mistakeList").classList.toggle("hidden")}
 function playCorrection(){if(!lastBest||!lastBest.audio)return;
 var a=el("correctionAudio");a.classList.remove("hidden");a.src=lastBest.audio;a.play()}
 var dhikriLoaded=false,duaLoaded=false;
-function dhikriApiLang(){var l=el("lang").value;return l=="fr"?"fr":l=="ar"?"ar":"en"}
+function dhikriApiLang(){var map={sw:"sw",en:"en",ar:"ar",zh:"zh",fr:"fr"};
+return map[el("lang").value]||"en"}
+function hisnFetch(api,path){return fetch("https://www.hisnmuslim.com/api/"+api+"/"+path)
+.then(function(r){if(!r.ok)throw 0;return r.json()})
+.catch(function(){return fetch("https://www.hisnmuslim.com/api/en/"+path)
+.then(function(r){return r.json()}).catch(function(){return{}})})}
 function localWords(enTitle){var list=dhikriWords[el("lang").value]||[];var out=[];
 list.forEach(function(p){if(enTitle.toLowerCase().indexOf(p[0])>=0)out.push(p[1])});
 return out.join(" ")}
 function hisnChapters(api){return Promise.all([
 fetch("https://www.hisnmuslim.com/api/ar/husn_ar.json").then(function(r){return r.json()}),
-fetch("https://www.hisnmuslim.com/api/"+api+"/husn_"+api+".json").then(function(r){return r.json()}).catch(function(){return{}}),
+hisnFetch(api,"husn_"+api+".json"),
 fetch("https://www.hisnmuslim.com/api/en/husn_en.json").then(function(r){return r.json()}).catch(function(){return{}})
 ]).then(function(res){
 var cats=res[0]["العربية"]||res[0];if(!Array.isArray(cats))cats=Object.values(cats);
@@ -581,7 +605,7 @@ var enCats=res[2]["English"]||res[2];if(!Array.isArray(enCats))enCats=Object.val
 return{cats:cats,trCats:trCats,enCats:enCats}})}
 function hisnItems(api,id){return Promise.all([
 fetch("https://www.hisnmuslim.com/api/ar/"+id+".json").then(function(r){return r.json()}),
-fetch("https://www.hisnmuslim.com/api/"+api+"/"+id+".json").then(function(r){return r.json()}).catch(function(){return{}})
+hisnFetch(api,id+".json")
 ]).then(function(dd){
 var items=[],trItems=[];
 Object.values(dd[0]).forEach(function(v){if(Array.isArray(v))items=items.concat(v)});
