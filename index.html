@@ -133,9 +133,9 @@ details.lesson summary{font-weight:800;cursor:pointer}
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").then(function(r){r.update()}).catch(function(){});
 pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
 var L={
-sw:{sub:"Soma - Sikiliza - Jifunze",tabs:["Quran Full","Tathmini","Qaidatu Nuraniyya","Tajweed","Usul Thalatha","Adhana","Settings","Dhikri na Dua"],choose:"Chagua Surah, itajipakia auto",modes:["Sauti + Maandishi Yanayotembea","Sikiliza Pekee","Soma Mwenyewe - Swipe Ukurasa"],cont:"Endelea Ulipoishia",contRead:"📖 Soma",contListen:"🎧 Sikiliza",saveListen:"Save Ulipoishia Kusikiliza",note:"Bonyeza aya kuisikiliza. Screen itabaki on ukiwa Sauti + Maandishi, ukiizima mwenyewe sauti itaendelea. Hafs, Mishary Alafasy.",rec:"Tathmini - Jipime Hifadhi Yako",recNote:"Hide: aya imefichwa, inajijaza neno kwa neno unavyotamka. Screen haitajizima ukiwa hapa. Surah na aya vinatambulika auto.",view:"View Quran",hide:"Hide Quran",start:"▶ Anza Kurekodi",pause:"⏸ Pause - Pumzika",complete:"Complete - Majibu",adhana:"Adhana",settings:"Settings",lang:"Chagua Lugha",theme:"Theme",color:"Rangi Unayoipenda",alarm:"Adhana ilie muda wa swala ukifika",kahf:"Nikumbushe Surat Al-Kahf siku ya Ijumaa",chooseAdhan:"Kwanza Chagua Adhana Unayoipenda",mustChoose:"Lazima uchague adhana kwanza kabla ya ku-save",savedOk:"Ime-save vizuri",saveSettings:"Save Settings",alarmNote:"Location inajijaza auto kila ukiingia. Acha app wazi kwa adhana na ukumbusho.",qaida:"Qaidatu Nuraniyya",dhikri:"Hisnul Muslim - Dhikri na Dua Zenye Dalili",next:"Ukurasa Unaofuata ◀",prev:"▶ Ukurasa Uliopita",save:"Save Ukurasa Huu",unsave:"Unsave - Ondoa Save",saved:"Ume-save ukurasa",nextS:"Surah Inayofuata ⏭",prevS:"⏮ Surah Iliyopita",dl:"⬇ Download PDF",share:"📤 Share / Tuma kwa Wengine",search:"Tafuta: dua, asubuhi, kulala, msikiti, deni...",mistakes:"Ona Makosa Yangu Yote",correction:"🎧 Correction - Sheikh Mishary Asome",dhikriAbout:"Dhikri hii ni ya:",duaCount:"Idadi ya dua",totalRead:"Jumla ya kusoma",tarjama:"Tarjama ya Ukurasa Huu:",noMemory:"Hakuna kumbukumbu iliyoseviwa. Save kwanza ukurasa au ulipoishia kusikiliza.",adhanNames:["-- Chagua Adhana --","Adhana ya Makkah","Adhana ya Madinah","Adhana - Mishary","Adhana - Kurdi"]},
-en:{sub:"Read - Listen - Learn",tabs:["Full Quran","Assessment","Qaidatu Nuraniyya","Tajweed","Usul Thalatha","Adhan","Settings","Dhikr and Dua"],choose:"Choose Surah",modes:["Audio + Moving Text","Listen Only","Read Yourself - Swipe"],cont:"Continue Where You Stopped",contRead:"📖 Read",contListen:"🎧 Listen",saveListen:"Save Listening Position",note:"Tap an ayah. Screen stays on in Audio + Text, audio continues if you turn it off. Hafs, Mishary Alafasy.",rec:"Assessment - Test Your Memorisation",recNote:"Hide: the ayah is hidden and fills word by word as you recite. Screen stays on here.",view:"View Quran",hide:"Hide Quran",start:"▶ Start Recording",pause:"⏸ Pause - Rest",complete:"Complete - Results",adhana:"Adhan",settings:"Settings",lang:"Choose Language",theme:"Theme",color:"Your Favourite Colour",alarm:"Play adhan at prayer time",kahf:"Remind me of Surat Al-Kahf on Friday",chooseAdhan:"First Choose Your Favourite Adhan",mustChoose:"You must choose an adhan before saving",savedOk:"Saved successfully",saveSettings:"Save Settings",alarmNote:"Location fills automatically. Keep the app open.",qaida:"Qaidatu Nuraniyya",dhikri:"Hisnul Muslim - Dhikr and Dua With Evidence",next:"Next Page ◀",prev:"▶ Previous Page",save:"Save This Page",unsave:"Unsave This Page",saved:"Saved page",nextS:"Next Surah ⏭",prevS:"⏮ Previous Surah",dl:"⬇ Download PDF",share:"📤 Share With Others",search:"Search: dua, morning, sleep, mosque, debt...",mistakes:"See All My Mistakes",correction:"🎧 Correction - Sheikh Mishary Recites",dhikriAbout:"This dhikr is for:",duaCount:"Number of duas",totalRead:"Total repetitions",tarjama:"Explanation of This Page:",noMemory:"No saved memory. Save first.",adhanNames:["-- Choose Adhan --","Makkah Adhan","Madinah Adhan","Adhan - Mishary","Adhan - Kurdi"]},
-ar:{sub:"اقرأ - استمع - تعلم",tabs:["القرآن الكامل","التقييم","القاعدة النورانية","التجويد","الأصول الثلاثة","الأذان","الإعدادات","الذكر والدعاء"],choose:"اختر السورة",modes:["صوت + نص متحرك","استماع فقط","اقرأ بنفسك"],cont:"تابع من حيث توقفت",contRead:"📖 اقرأ",contListen:"🎧 استمع",saveListen:"احفظ موضع الاستماع",note:"اضغط الآية. تبقى الشاشة مضيئة، ويستمر الصوت إن أطفأتها",rec:"التقييم - اختبر حفظك",recNote:"الآية مخفية وتمتلئ كلمة كلمة أثناء تلاوتك. تبقى الشاشة مضيئة هنا",view:"إظهار القرآن",hide:"إخفاء القرآن",start:"▶ ابدأ التسجيل",pause:"⏸ إيقاف مؤقت",complete:"إكمال",adhana:"الأذان",settings:"الإعدادات",lang:"اختر اللغة",theme:"المظهر",color:"اللون",alarm:"تشغيل الأذان عند الصلاة",kahf:"ذكرني بسورة الكهف يوم الجمعة",chooseAdhan:"اختر الأذان أولا",mustChoose:"يجب اختيار الأذان قبل الحفظ",savedOk:"تم الحفظ",saveSettings:"احفظ الإعدادات",alarmNote:"الموقع يمتلئ تلقائيا. اترك التطبيق مفتوحا",qaida:"القاعدة النورانية",dhikri:"حصن المسلم - الذكر والدعاء بالأدلة",next:"الصفحة التالية",prev:"الصفحة السابقة",save:"احفظ هذه الصفحة",unsave:"إلغاء الحفظ",saved:"حفظت الصفحة",nextS:"السورة التالية",prevS:"السورة السابقة",dl:"⬇ تحميل PDF",share:"📤 مشاركة",search:"ابحث: دعاء، الصباح، النوم، المسجد...",mistakes:"انظر كل أخطائي",correction:"🎧 تصحيح - الشيخ مشاري يقرأ",dhikriAbout:"هذا الذكر لـ:",duaCount:"عدد الأدعية",totalRead:"مجموع التكرار",tarjama:"شرح هذه الصفحة:",noMemory:"لا توجد ذاكرة محفوظة. احفظ أولا.",adhanNames:["-- اختر الأذان --","أذان مكة","أذان المدينة","أذان مشاري","أذان كردي"]}};
+sw:{sub:"Soma - Sikiliza - Jifunze",tabs:["Quran Full","Tathmini","Qaidatu Nuraniyya","Tajweed","Usul Thalatha","Adhana","Settings","Dhikri na Dua"],choose:"Chagua Surah, itajipakia auto",modes:["Sauti + Maandishi Yanayotembea","Sikiliza Pekee","Soma Mwenyewe - Swipe Ukurasa"],cont:"Endelea Ulipoishia",contRead:"📖 Soma",contListen:"🎧 Sikiliza",saveListen:"Save Ulipoishia Kusikiliza",note:"Bonyeza aya kuisikiliza. Screen itabaki on ukiwa Sauti + Maandishi, ukiizima mwenyewe sauti itaendelea. Hafs, Mishary Alafasy.",rec:"Tathmini - Jipime Hifadhi Yako",recNote:"Hide: aya imefichwa, inajijaza neno kwa neno. Mic inaendelea mpaka ubonyeze Pause au Complete. Screen haitajizima ukiwa hapa.",view:"View Quran",hide:"Hide Quran",start:"▶ Anza Kurekodi",pause:"⏸ Pause - Pumzika",complete:"Complete - Majibu",adhana:"Adhana",settings:"Settings",lang:"Chagua Lugha",theme:"Theme",color:"Rangi Unayoipenda",alarm:"Adhana ilie muda wa swala ukifika",kahf:"Nikumbushe Surat Al-Kahf siku ya Ijumaa",chooseAdhan:"Kwanza Chagua Adhana Unayoipenda",mustChoose:"Lazima uchague adhana kwanza kabla ya ku-save",savedOk:"Ime-save vizuri",saveSettings:"Save Settings",alarmNote:"Location inajijaza auto kila ukiingia. Acha app wazi kwa adhana na ukumbusho.",qaida:"Qaidatu Nuraniyya",dhikri:"Hisnul Muslim - Dhikri na Dua Zenye Dalili",next:"Ukurasa Unaofuata ◀",prev:"▶ Ukurasa Uliopita",save:"Save Ukurasa Huu",unsave:"Unsave - Ondoa Save",saved:"Ume-save ukurasa",nextS:"Surah Inayofuata ⏭",prevS:"⏮ Surah Iliyopita",dl:"⬇ Download PDF",share:"📤 Share / Tuma kwa Wengine",search:"Tafuta: dua, asubuhi, kulala, msikiti, deni...",mistakes:"Ona Makosa Yangu Yote",correction:"🎧 Correction - Sheikh Mishary Asome",dhikriAbout:"Dhikri hii ni ya:",duaCount:"Idadi ya dua",totalRead:"Jumla ya kusoma",tarjama:"Tarjama ya Ukurasa Huu:",noMemory:"Hakuna kumbukumbu iliyoseviwa. Save kwanza ukurasa au ulipoishia kusikiliza.",adhanNames:["-- Chagua Adhana --","Adhana ya Makkah","Adhana ya Madinah","Adhana - Mishary","Adhana - Kurdi"]},
+en:{sub:"Read - Listen - Learn",tabs:["Full Quran","Assessment","Qaidatu Nuraniyya","Tajweed","Usul Thalatha","Adhan","Settings","Dhikr and Dua"],choose:"Choose Surah",modes:["Audio + Moving Text","Listen Only","Read Yourself - Swipe"],cont:"Continue Where You Stopped",contRead:"📖 Read",contListen:"🎧 Listen",saveListen:"Save Listening Position",note:"Tap an ayah. Screen stays on in Audio + Text, audio continues if you turn it off. Hafs, Mishary Alafasy.",rec:"Assessment - Test Your Memorisation",recNote:"Hide: the ayah fills word by word. Mic continues until Pause or Complete. Screen stays on here.",view:"View Quran",hide:"Hide Quran",start:"▶ Start Recording",pause:"⏸ Pause - Rest",complete:"Complete - Results",adhana:"Adhan",settings:"Settings",lang:"Choose Language",theme:"Theme",color:"Your Favourite Colour",alarm:"Play adhan at prayer time",kahf:"Remind me of Surat Al-Kahf on Friday",chooseAdhan:"First Choose Your Favourite Adhan",mustChoose:"You must choose an adhan before saving",savedOk:"Saved successfully",saveSettings:"Save Settings",alarmNote:"Location fills automatically. Keep the app open.",qaida:"Qaidatu Nuraniyya",dhikri:"Hisnul Muslim - Dhikr and Dua With Evidence",next:"Next Page ◀",prev:"▶ Previous Page",save:"Save This Page",unsave:"Unsave This Page",saved:"Saved page",nextS:"Next Surah ⏭",prevS:"⏮ Previous Surah",dl:"⬇ Download PDF",share:"📤 Share With Others",search:"Search: dua, morning, sleep, mosque, debt...",mistakes:"See All My Mistakes",correction:"🎧 Correction - Sheikh Mishary Recites",dhikriAbout:"This dhikr is for:",duaCount:"Number of duas",totalRead:"Total repetitions",tarjama:"Explanation of This Page:",noMemory:"No saved memory. Save first.",adhanNames:["-- Choose Adhan --","Makkah Adhan","Madinah Adhan","Adhan - Mishary","Adhan - Kurdi"]},
+ar:{sub:"اقرأ - استمع - تعلم",tabs:["القرآن الكامل","التقييم","القاعدة النورانية","التجويد","الأصول الثلاثة","الأذان","الإعدادات","الذكر والدعاء"],choose:"اختر السورة",modes:["صوت + نص متحرك","استماع فقط","اقرأ بنفسك"],cont:"تابع من حيث توقفت",contRead:"📖 اقرأ",contListen:"🎧 استمع",saveListen:"احفظ موضع الاستماع",note:"اضغط الآية. تبقى الشاشة مضيئة، ويستمر الصوت إن أطفأتها",rec:"التقييم - اختبر حفظك",recNote:"الآية تمتلئ كلمة كلمة. يستمر الميكروفون حتى الإيقاف أو الإكمال. تبقى الشاشة مضيئة هنا",view:"إظهار القرآن",hide:"إخفاء القرآن",start:"▶ ابدأ التسجيل",pause:"⏸ إيقاف مؤقت",complete:"إكمال",adhana:"الأذان",settings:"الإعدادات",lang:"اختر اللغة",theme:"المظهر",color:"اللون",alarm:"تشغيل الأذان عند الصلاة",kahf:"ذكرني بسورة الكهف يوم الجمعة",chooseAdhan:"اختر الأذان أولا",mustChoose:"يجب اختيار الأذان قبل الحفظ",savedOk:"تم الحفظ",saveSettings:"احفظ الإعدادات",alarmNote:"الموقع يمتلئ تلقائيا. اترك التطبيق مفتوحا",qaida:"القاعدة النورانية",dhikri:"حصن المسلم - الذكر والدعاء بالأدلة",next:"الصفحة التالية",prev:"الصفحة السابقة",save:"احفظ هذه الصفحة",unsave:"إلغاء الحفظ",saved:"حفظت الصفحة",nextS:"السورة التالية",prevS:"السورة السابقة",dl:"⬇ تحميل PDF",share:"📤 مشاركة",search:"ابحث: دعاء، الصباح، النوم، المسجد...",mistakes:"انظر كل أخطائي",correction:"🎧 تصحيح - الشيخ مشاري يقرأ",dhikriAbout:"هذا الذكر لـ:",duaCount:"عدد الأدعية",totalRead:"مجموع التكرار",tarjama:"شرح هذه الصفحة:",noMemory:"لا توجد ذاكرة محفوظة. احفظ أولا.",adhanNames:["-- اختر الأذان --","أذان مكة","أذان المدينة","أذان مشاري","أذان كردي"]}};
 var qaidaExplain={
 sw:[[1,3,"<b>Darsa: Herufi za Kiarabu.</b> Majina na sauti za herufi 28, Alif mpaka Ya."],
 [4,7,"<b>Darsa: Herufi Zilizounganishwa.</b> Umbo hubadilika mwanzo, katikati na mwisho wa neno."],
@@ -240,7 +240,7 @@ sw:[["morning","asubuhi"],["evening","jioni"],["sleep","kulala usingizi"],["waki
 var dhikriTitlesSw=["Nyiradi za asubuhi na jioni","Nyiradi za kulala","Dua za kuamka kutoka usingizini","Dua ya kuingia chooni","Dua ya kutoka chooni","Dua ya kabla ya kutawadha","Dua baada ya kutawadha","Dua ya kutoka nyumbani","Dua ya kuingia nyumbani","Dua ya kwenda Msikitini","Dua ya kuingia Msikitini","Dua ya kutoka Msikitini","Dua za Adhana","Dua ya kuvaa nguo","Dua ya kuvaa nguo mpya","Dua unayomuombea aliyevaa nguo","Dua ya kuvua nguo","Dua za kufungulia Swala","Dua ya wakati wa kurukuu","Dua ya kuinuka kutoka kwenye rukuu","Dua ya wakati wa kusujudu","Dua za kikao kati ya sijda mbili","Dua za sijda ya kisomo","Dua ya Tashahud","Kumsalia Mtume baada ya Tashahud","Dua baada ya Tashahud","Nyiradi baada ya kutoa Salam","Dua ya Swalatul Istikhara","Dua mtu anapojigeuza usingizini usiku","Dua ya kupata mfadhaiko","Anayoyafanya mwenye kuota njema","Dua ya Qunut ya Witri","Dua baada ya Salaam katika Swala ya Witri","Dua ukiwa na majonzi na huzuni","Dua ya kupatwa na janga au balaa","Dua ya anayekutana na adui au mtawala","Dua ya mwenye kuogopa dhulma ya mtawala","Kuomba dua dhidi ya adui","Dua ya anayewaogopa watu","Dua ya aliyepatwa na shaka","Dua ya kulipa deni","Dua ya aliyeingiwa na wasiwasi","Dua ya kupatwa na wakati mgumu","Maneno asemayo aliyefanya dhambi","Dua ya kumfukuza shetani na wasiwasi","Dua anayoisoma mtu akitokewa na asilolipenda","Pongezi ya kupata mtoto na jawabu lake","Dua wanayokingwa nayo watoto","Dua ya kumtembelea mgonjwa","Fadhila za kumtembelea mgonjwa","Dua anayoomba mgonjwa aliyekata tamaa","Kumlakini a anayetokwa na roho","Dua ya aliyepatwa na msiba","Dua ya kumfunga macho maiti","Dua ya kumuombea maiti wakati wa janaza","Dua ya kumuombea maiti mtoto","Dua ya kumtaazi aliyefiliwa","Dua ya kumuingiza maiti ndani ya kaburi","Dua baada ya kumzika maiti","Dua ya kuzuru makaburi","Dua ya upepo mkali","Dua ya radi","Dua ya kuomba mvua","Dua ya mvua inaponyesha","Dua baada ya mvua","Dua ya kutaka mvua iondoke","Dua ya kuona mwezi unapoandama","Dua ya wakati wa kufungua Swaumu","Dua ya kabla ya kula","Dua ya baada ya kula","Dua ya mgeni kwa aliyemkaribisha","Dua ya kumuombea aliyekupa chakula","Dua ya kumuombea aliyekufuturisha","Dua ya aliyealikwa chakula akawa amefunga","Anachosema anayetukanwa wakati hali","Dua ya unapoona matunda yanachipua","Dua ya kupiga chafya","Anachoambiwa kafiri anapopiga chafya","Dua ya kumuombea aliyeoa","Dua anayoomba Bwana harusi","Dua kabla ya kujimai","Dua ya mtu anapokasirika","Dua anayoomba mwenye kumuona mwenye balaa","Utajo unaosomwa katika kikao","Kafara ya kikao","Dua anayekuombea msamaha kwa aliyekufanyia","Dua ya kumuombea aliyekufanyia wema","Dua ya kujilinda na Dajjal","Dua ya kumuombea anayekwambia nakupenda kwa ajili ya Allah","Dua ya kumwombea aliyekusaidia mali","Dua ya kumuombea aliyekusaidia","Dua unapolipa deni","Dua ya kuogopa kuingia katika shirk","Dua kwa aliyesema Mwenyezi Mungu akubariki","Dua ya kuchukia ndege mbaya","Dua ya kupanda mnyama au chombo","Dua ya safari","Dua ya kuingia mjini au kijijini","Dua ya kuingia sokoni","Dua wakati mnyama uliyepanda anapojikwaa","Dua ya anayesafiri kuwaombea wenyeji","Dua ya mkaazi kumuombea msafiri","Kumtaja Mwenyezi Mungu wakati wa kupanda na kushuka","Dua ya msafiri unapoingia usiku","Dua ya msafiri akishuka sehemu","Dua ya kurudi safari","Dua ya mtu inapomjia habari ya furaha","Fadhila za kumswalia Mtume","Fadhila za kueneza na kudhihirisha salamu","Namna ya kumrudishia salaam kafiri","Dua ukisikia mlio wa jogoo au punda","Dua wakati wa kusikia mlio wa mbwa usiku","Dua unayomuombea uliyemtukana","Anachosema Muislamu akimsifu Muislamu","Anachosema Muislamu akisifiwa","Talbiya kwa aliyehirimia Hijja au Umra","Kuleta Takbira atakapofika katika nguzo nyeusi","Dua inayosomwa baina ya nguzo ya Yamani na nguzo nyeusi","Dua ya kusomwa ukiwa umesimama Safa na Marwa","Dua ya siku ya Arafah","Utajo katika Mash-arul Haraam","Anaporusha kila kijiwe katika Jamarah","Anachosema wakati wa kustaajabu","Mtu anachofanya akipata habari ya furaha","Mtu anachosema na kufanya anapohisi maumivu","Anachosema anayeogopa kupatwa na jicho","Kinachosemwa wakati wa mfadhaiko","Anachosema wakati wa kuchinja","Mtu anachosema katika kurudisha shirk","Kuomba msamaha na kutubia","Fadhila za Tasbiih, Tahmid, Tahliil na Takbira","Vipi alikuwa Mtume akimsabihi","Katika mambo ya kheri na adabu"];
 var pages=["quran","record","qaida","tajweed","usul","adhana","settings","dhikri"];
 var adhanFiles=["","adhan_makkah.mp3","adhan_madinah.mp3","adhan_mishary.mp3","adhan_kurdi.aac"];
-var ayahsData=[],recData=[],allQuran=[],surahMeta={},recognition=null,said="",showQ=true,prayerTimes={},currentPage=1,pausedByAdhan=[],pausedByPage=[],lastBest=null,lockedBest=null,dhikriLang="",currentAyah=0,currentTab="quran",quranWasPlaying=false,wakeLock=null,interrupted=null,recording=false,downloading=false;
+var ayahsData=[],recData=[],allQuran=[],surahMeta={},recognition=null,said="",baseSaid="",showQ=true,prayerTimes={},currentPage=1,pausedByAdhan=[],pausedByPage=[],lastBest=null,lockedBest=null,dhikriLang="",currentAyah=0,currentTab="quran",quranWasPlaying=false,wakeLock=null,interrupted=null,recording=false,downloading=false;
 function el(id){return document.getElementById(id)} function cur(){return L[el("lang").value]||L.sw}
 function setTheme(){document.body.classList.toggle("light",el("theme").value=="light");localStorage.setItem("mt_theme",el("theme").value)}
 function setColor(c){document.documentElement.style.setProperty("--accent",c);localStorage.setItem("mt_color",c)}
@@ -349,11 +349,13 @@ el("surah").value=n;currentAyah=0;loadSurah(true)}
 function cleanWord(s){return s.replace(/\u0670/g,"ا")
 .replace(/[\u064B-\u065F\u0640\u06D6-\u06ED]/g,"")
 .replace(/[إأآٱ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه")
-.replace(/ؤ/g,"و").replace(/ئ/g,"ي").replace(/ء/g,"")}
+.replace(/ؤ/g,"و").replace(/ئ/g,"ي").replace(/ء/g,"")
+.replace(/[،؛؟.!]/g,"")}
 function stripBismillah(a,meta){var t=a.text;
 if(!meta||meta.number==1||meta.number==9||a.numberInSurah!==1)return t;
 var words=t.split(/\s+/);
-if(words.slice(0,4).map(cleanWord).join(" ")=="بسم الله الرحمن الرحيم")return words.slice(4).join(" ");
+if(cleanWord(words[0])=="بسم"&&cleanWord(words[1])=="الله")
+return words.slice(4).join(" ");
 return t}
 function mushafHead(meta,first){if(!meta||!meta.name)return "";
 return '<div class="mtop"><span>الجزء '+(first?first.juz:"")+'</span><span>'+meta.name+'</span></div>'+
@@ -393,12 +395,12 @@ el("ayahs").innerHTML=h+"</div>"+mushafFoot(ayahsData[0]);
 if(auto)playAyah(currentAyah)}
 function playFullSurahPaused(){var n=el("surah").value;
 mediaSession(el("surah").options[el("surah").selectedIndex].text);
-el("player").src="https://cdn.islamic.network/quran/audio-surah/128/ar.alafasy/"+n+".mp3";
+el("player").src="https://cdn.islamic.network/quran/audio-surah/64/ar.alafasy/"+n+".mp3";
 el("player").onended=function(){nextSurah(1)}}
 function playFullSurah(){playFullSurahPaused();
 el("player").play().catch(function(){});
 var nx=Number(el("surah").value)+1;if(nx>114)nx=1;
-el("preload").src="https://cdn.islamic.network/quran/audio-surah/128/ar.alafasy/"+nx+".mp3";
+el("preload").src="https://cdn.islamic.network/quran/audio-surah/64/ar.alafasy/"+nx+".mp3";
 el("preload").load()}
 function loadPage(p){currentPage=Math.max(1,Math.min(604,p));el("ayahs").innerHTML="...";
 fetch("https://api.alquran.cloud/v1/page/"+currentPage+"/ar.alafasy").then(function(r){return r.json()}).then(function(d){
@@ -463,8 +465,10 @@ recData.forEach(function(a){h+='<span class="ayah">'+stripBismillah(a,meta)+' <s
 el("recMushaf").innerHTML=h+"</div>"+mushafFoot(recData[0])}
 function toggleView(){showQ=!showQ;el("viewBtn").innerText=showQ?cur().hide:cur().view;drawRec();saveState()}
 function clean(s){return cleanWord(s)
-.replace("اعوذ بالله من الشيطان الرجيم","").replace("بسم الله الرحمن الرحيم","").replace(/\s+/g," ").trim()}
+.replace("اعوذ بالله من الشيطان الرجيم","").replace("بسم الله الرحمن الرحيم","").replace("بسم الله الرحمان الرحيم","").replace(/\s+/g," ").trim()}
 function similar(a,b){if(a==b)return true;
+if(a=="ال"+b||b=="ال"+a)return true;
+if(a.replace(/^ال/,"")==b.replace(/^ال/,""))return true;
 if(Math.min(a.length,b.length)<5)return false;
 var dp=[],i,j;
 for(i=0;i<=a.length;i++){dp[i]=[i]}
@@ -522,23 +526,31 @@ el("startBtn").className="btn "+(recording?"red":"green")}
 function toggleRec(){if(recording)stopRec();else startRec()}
 function startRec(){if(!navigator.onLine){el("offlineMsg").classList.remove("hidden");
 alert("Please connect to network");return}
-el("recResult").innerHTML="";el("recStatus").innerText="";said="";lastBest=null;lockedBest=null;
+el("recResult").innerHTML="";el("recStatus").innerText="";
+said="";baseSaid="";lastBest=null;lockedBest=null;
 el("correctionAudio").classList.add("hidden");
 if(!showQ)drawRec();
 el("player").pause();el("adhanAudio").pause();
 var R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R){alert("Tumia Chrome");return}
 recognition=new R();recognition.lang="ar-SA";recognition.continuous=true;recognition.interimResults=true;recognition.maxAlternatives=3;
-recognition.onresult=function(e){var now="";for(var i=0;i<e.results.length;i++)now+=e.results[i][0].transcript+" ";
-if(now.length>=said.length||clean(now).split(/\s+/).length>=3)said=now;
-el("recStatus").innerText=said;
+recognition.onresult=function(e){var now="";
+for(var i=0;i<e.results.length;i++)now+=e.results[i][0].transcript+" ";
+said=(baseSaid+" "+now).replace(/\s+/g," ").trim();
 var spoken=clean(said).split(/\s+/).filter(Boolean);
 var b=lockedBest||bestMatch(clean(said));
 if(b.score>=40&&spoken.length>=6)lockedBest=b;
 if(b.score>=2){lastBest=b;renderFill(b,spoken);
 var meta=surahMeta[b.surah]||{};
-el("recStatus").innerText=(meta.name||"")+" "+b.surah+":"+b.ayah+" | "+said}};
-recognition.onerror=function(e){el("recStatus").innerText="Error: "+e.error};
-recognition.onend=function(){if(recording){try{recognition.start()}catch(e){}}};
+el("recStatus").innerText=(meta.name||"")+" "+b.surah+":"+b.ayah+" | "+said}
+else el("recStatus").innerText=said};
+recognition.onerror=function(e){
+if(e.error=="not-allowed"||e.error=="service-not-allowed"){
+recording=false;setRecBtn();
+el("recStatus").innerText="Ruhusu mic kwenye Chrome kwanza."}};
+recognition.onend=function(){if(!recording)return;
+baseSaid=said;
+setTimeout(function(){if(recording){
+try{recognition.start()}catch(e){}}},250)};
 try{recognition.start()}catch(e){}
 recording=true;setRecBtn();requestWake()}
 function stopRec(){recording=false;setRecBtn();if(recognition)recognition.stop()}
@@ -623,22 +635,24 @@ function filterDhikri(){var q=el("dhikriSearch").value.toLowerCase();
 document.querySelectorAll("#dhikriList details").forEach(function(d){
 d.style.display=d.dataset.search.indexOf(q)>=0?"":"none"})}
 function downloadAllAudio(){if(downloading)return;downloading=true;
-var done=0;
+var done=0,nextN=1;
 function progress(){var txt=Math.round(done/114*100)+"% ("+done+"/114)";
 el("downloadInfo").innerText=txt;
 if(el("autoDlInfo"))el("autoDlInfo").innerText="Auto download offline: "+txt}
 caches.open("muinu-v23").then(function(cache){
-function next(n){if(n>114){el("downloadInfo").innerText="100% - Tayari offline";
-if(el("autoDlInfo"))el("autoDlInfo").innerText="100% - Tayari offline";
-localStorage.setItem("mt_auto_dl","done");
-downloading=false;return}
-var url="https://cdn.islamic.network/quran/audio-surah/128/ar.alafasy/"+n+".mp3";
+function worker(){if(nextN>114)return;
+var n=nextN++;
+var url="https://cdn.islamic.network/quran/audio-surah/64/ar.alafasy/"+n+".mp3";
 cache.match(url).then(function(hit){
-if(hit){done++;progress();next(n+1);return}
-fetch(url).then(function(res){return cache.put(url,res)}).then(function(){
-done++;progress();next(n+1)})
-.catch(function(){downloading=false})})}
-next(1)})}
+if(hit){done++;progress();check();worker();return}
+fetch(url).then(function(res){return cache.put(url,res)})
+.then(function(){done++;progress();check();worker()})
+.catch(function(){setTimeout(worker,3000)})})}
+function check(){if(done>=114){
+el("downloadInfo").innerText="100% - Tayari offline";
+if(el("autoDlInfo"))el("autoDlInfo").innerText="100% - Tayari offline";
+localStorage.setItem("mt_auto_dl","done");downloading=false}}
+worker();worker();worker()})}
 function updateSaveBtn(){var v=el("settingsAdhan")?el("settingsAdhan").value:"";
 el("saveSettingsBtn").disabled=!v;el("adhanAlarm").disabled=!v;
 if(!v)el("adhanAlarm").checked=false}
@@ -704,6 +718,7 @@ el("adhanAlarm").checked=localStorage.getItem("mt_alarm")=="true";
 el("kahfAlarm").checked=localStorage.getItem("mt_kahf")=="true";
 setLang();loadList();useLocation();checkKahf();
 fetch("https://api.alquran.cloud/v1/quran/ar.alafasy").then(function(r){return r.json()}).then(function(d){allQuran=d.data.surahs}).catch(function(){});
+if(localStorage.getItem("mt_auto_dl")=="done")localStorage.removeItem("mt_auto_dl");
 if(navigator.onLine&&localStorage.getItem("mt_auto_dl")!=="done"){
 setTimeout(function(){downloadAllAudio()},3000)}
 </script></body></html>
